@@ -1,12 +1,13 @@
 # Printed bottom frame
 
-Status (2026-11-11): a **mockup** exists. `generate_frame.py` builds it from Framework's model and writes
+Status: a **mockup** exists. `generate_frame.py` builds it from Framework's model and writes
 `mechanical/printed_frame_mockup.step` / `.stl`; previews are in `mechanical/preview/`. It passes a fit
 check against the adapter board, the MXM socket and the card. It has not been printed or test-fitted,
 and the open checks below come first.
 
-The stock graphics-module shell is too small for an MXM Type B card plus its socket (`RESEARCH_TODO.md`
-item 7b). The plan is to replace the shell's plastic bottom frame with a printed one. It is Framework's
+The stock graphics-module shell is too small for an MXM Type B card plus its socket: the socket's rear
+end overruns the rear wall, and card plus socket need ~109.7 mm across where the stock cover-screw
+bosses leave 107.05 mm. The plan is to replace the shell's plastic bottom frame with a printed one. It is Framework's
 frame lengthened by 3.7 mm at the rear over its full width, with the inside changed.
 
 Coordinates are the ones used everywhere in this repo (`layout.py`): u across the bay, v toward the
@@ -24,8 +25,7 @@ redistributed here because of its size).
 - **Fix:** lengthen the frame by 3.7 mm over its full width, just in front of the rear wall. The whole
   rear wall moves back: inner face -92.85, the laptop's rear face -94.45. This keeps the outside's
   shape (a straight back, the vents and the rounded corners, all as stock) and gives 5.1 mm between the
-  card's rear edge and the wall for heat pipes or a heatsink. A first version used a 12.7 mm wide pocket
-  behind the socket only; the full-width version replaced it.
+  card's rear edge and the wall for heat pipes or a heatsink.
 - **Why not the 7.8 mm socket (S78B):** it would let the card sit over the stiffener and avoid moving
   the wall, but the card's front hold-down standoff would then land on the right interposer's stiffener
   (u 1.3..21.2, v -5.25..5.25). Clearing that moves the socket back about 2.2 mm anyway, so the rear

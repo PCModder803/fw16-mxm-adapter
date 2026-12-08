@@ -2,17 +2,17 @@
 bottom frame). Pure Python, no KiCad or CAD imports, so both tools can use it.
 
 Coordinates: u across the bay, v toward the laptop edge, origin midway between the two interposer
-screws, heights h above the adapter board's underside (RESEARCH_TODO item 7b).
+screws, heights h above the adapter board's underside (RESEARCH_TODO.md, top).
 """
 import csv, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ------------------------------------------------------------------ placement decisions (all in u, v)
-BOARD_THICKNESS = 1.2          # Framework's board and inserts (RESEARCH_TODO item 6)
+BOARD_THICKNESS = 1.2          # Framework's board and inserts (RESEARCH_TODO.md, Reference: board and fixings)
 COPPER_LAYERS = 6
 # JLCPCB 6-layer 1.2 mm stackup JLC06121H-3313 ("Standard"; finished 1.14 mm +-10 %), from JLCPCB's
-# impedance page and calculator (RESEARCH_TODO item 7b has the table and trace widths):
+# impedance page and calculator (RESEARCH_TODO.md item 5 has the trace widths):
 #   L1 1 oz | 3313 prepreg 0.0994 | L2 0.5 oz | core 0.35 | L3 0.5 oz | 2116 prepreg ~0.11 | L4 0.5 oz |
 #   core 0.35 | L5 0.5 oz | 3313 prepreg 0.0994 | L6 1 oz
 STACKUP = "JLC06121H-3313"

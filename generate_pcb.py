@@ -13,7 +13,7 @@ What it does:
   - reference drawings on User layers: MXM card outline, interposer-stiffener keep-out, and the walls and
     keep-outs of the printed bottom frame (FRAME_PLAN.md, generate_frame.py).
 No tracks. Coordinates: u across the bay, v toward the laptop edge, origin midway between the two
-interposer screws (RESEARCH_TODO item 7b). KiCad X = X0 + u, Y = Y0 + v (top view, laptop edge at the
+interposer screws (RESEARCH_TODO.md, top). KiCad X = X0 + u, Y = Y0 + v (top view, laptop edge at the
 bottom of the screen).
 """
 import json, math, os, subprocess, sys, tempfile

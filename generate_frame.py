@@ -50,7 +50,7 @@ STEP_IN = os.path.join(HERE, "reference", "FW_GRAPHICS_MODULE_REF_00-1.stp")
 OUT_DIR = os.path.join(HERE, "mechanical")
 FRAME_PART = "IFGP6_DIS_FRAME_BTM"
 
-# bay coordinates -> the STEP's world coordinates (RESEARCH_TODO item 7b)
+# bay coordinates -> the STEP's world coordinates (RESEARCH_TODO.md, top)
 DX, DY, DZ = 7.325, -11.606, 70.55
 def W(u, v, h): return (u + DX, h + DY, v + DZ)
 

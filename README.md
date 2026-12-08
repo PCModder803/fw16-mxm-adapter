@@ -87,7 +87,7 @@ The community board this started from is on the Framework forum (t/74018).
 - Unconnected by choice: TH_PWM, GPIO0/1/3_EC, DGPU_PWM_SEL, WAKE#, MXM SMB_CLK/DAT, power pins 52/54.
 - Cover: the stock cover is too low over the card. It needs a 3D-printed replacement whose inside is flat
   at the 15.3 mm level. With S55B on 1.2 mm that leaves ~5 mm over the inductors and ~8.4 mm over the die
-  for the cooler. See `RESEARCH_TODO.md` item 6.
+  for the cooler. See `FRAME_PLAN.md` and `RESEARCH_TODO.md` item 3.
 - PWR_LEVEL: U2 (74LVC1G07) pulls the card's PWR_LEVEL low whenever GPIO2_EC is low, i.e. on battery.
   The card must then cut power by at least 20% (MXM 3.1 sec 3.4.14); how much the X-Vision VBIOS actually
   cuts is unknown. Leave U2 unfitted for always-full power.
@@ -114,7 +114,7 @@ the printed bottom frame below. The positions and the outline live in `layout.py
 generator uses too:
 - Outline: Framework's RX 7700S module board (from `reference/fw_7700s_board_outline.csv`), extended on the
   left, at the rear (to the printed frame's rear wall, which sits 3.7 mm further back) and at the front-left for the MXM socket. 1.2 mm, 6
-  copper layers on JLCPCB's JLC06121H-3313 stackup (trace widths in `RESEARCH_TODO.md` item 7b).
+  copper layers on JLCPCB's JLC06121H-3313 stackup (trace widths in `RESEARCH_TODO.md` item 5).
 - Placed: J1/J2 interposers at the 7700S position, J3 along the left edge with the card extending across the
   bay, J4/J5 fan connectors at the 7700S positions and orientation (checked against Framework's model),
   C1/C4 bulk capacitors in the front strips either side of the stiffener, a screw hole and a rear insert at the 7700S fixings.
@@ -127,7 +127,7 @@ generator uses too:
   overlap it), and the printed frame's inner walls and cover bosses.
 - Why a new frame: in the stock shell the socket's rear end overruns the rear wall (the card is pinned
   behind the interposer stiffener), and card plus socket need ~109.7 mm across where the cover-screw
-  bosses leave 107.05 mm (`RESEARCH_TODO.md` item 7b).
+  bosses leave 107.05 mm (`FRAME_PLAN.md`).
 
 ## Printed bottom frame (mockup)
 `generate_frame.py` takes Framework's bottom frame out of their graphics-module STEP and changes the
@@ -143,8 +143,8 @@ changes, the fit check and what to check first (the laptop's clearance behind th
 The frame files are CC BY 4.0, credited to Framework Computer (`mechanical/README.md`).
 
 ## Still to do
-`RESEARCH_TODO.md` lists everything that needs a document, a measurement or a laptop. After that: write
-the EEPROM descriptor, then PCB layout.
+`RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the interposer footprints,
+the cooler, PCB layout, the EEPROM descriptor, bring-up checks and the questions still to send.
 
 `generate_schematic.py` regenerates the schematic (python3 generate_schematic.py out.kicad_sch);
 edit it, or have Claude Code edit it, instead of hand-editing the .kicad_sch.
