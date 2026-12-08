@@ -96,14 +96,21 @@ the community board), are kept locally and not published in this repository.
   the card. No active socket with a gap under 2.7 mm has been found.
 - See item 6 for the fit in the shell.
 
-### 5. C1/C4 clearance (EEH-ZA1V101P)
-- Panasonic datasheet confirms 8 x 10.2 mm; the CP_Elec_8x10.5 footprint fits.
-- Remaining: measure in the bare shell that there is at least ~10.5 mm from the adapter's top surface to
-  the cover beside the card. The caps must sit outside the card outline.
+### 5. C1/C4 clearance: done (low-profile parts in the front strips)
+- Earlier part, EEH-ZA1V101P (100 uF 35 V hybrid polymer): 8 x 10.2 mm (Panasonic datasheet), too tall for under the card.
+- For that part: at least ~10.5 mm was needed from the adapter's top surface to
+  the cover beside the card, outside the card outline.
 - Shell result (2026-11-06): ~14.1 mm above a 1.2 mm adapter (15.3 mm flat cover) is enough height, but the
   card fills the 107 x ~80 mm usable area, so there is no obvious spot beside it. Look for 8 mm spots in the
   corners next to the fans, or change C1/C4 to low-profile parts that fit under the card (2.7 mm gap with
   S55B, less the card's 1.8 mm back-side caps where they overlap).
+- Done (2026-12-07): C1/C4 changed to KEMET T521X476M035ATE070, 47 uF 35 V polymer tantalum, EIA 7343-43
+  (X case) 7.3 x 4.3 x 4.0 mm, ~70 mOhm ESR, ~1.9-2.4 A ripple (distributor data). They sit in the two free
+  strips in front of the card either side of the interposer stiffener: C4 at (-34.0, 0), C1 at (28.5, 0).
+  4.0 mm stays under the stiffener's 4.45 mm. Less bulk than the 100 uF part; add 35 V MLCCs during layout
+  if the eFuse output needs them. C1 may move once it is known which interposer carries VSYS.
+- Still to check: the cooler that replaces the stock heatsink must clear 4.0 mm in front of the card (the
+  stock 7700S heatsink sits ~5-6 mm above the board's underside over the front-left strip).
 
 ## Measurements
 
@@ -225,6 +232,18 @@ the community board), are kept locally and not published in this repository.
 ### 7b. PCB layout: next step after the PCIe test board is measured
 - Fab: JLCPCB (user's choice, 2026-11-08). Use one of JLCPCB's published impedance-controlled stackups at
   1.2 mm and their impedance calculator for the 85 ohm PCIe / DP pairs; pick the layer count when routing.
+- Stackup chosen (2026-12-07): 6 layers, 1.2 mm, JLC06121H-3313 (JLCPCB's "Standard" 6-layer 1.2 mm
+  stackup, finished 1.14 mm +-10 %). From JLCPCB's impedance page and calculator:
+  - L1 1 oz | 3313 prepreg 0.0994 mm (Er 4.1) | L2 0.5 oz | core 0.35 mm (Er 4.6) | L3 0.5 oz |
+    2116 prepreg ~0.11 mm (Er 4.16) | L4 0.5 oz | core 0.35 mm | L5 0.5 oz | 3313 prepreg 0.0994 mm | L6 1 oz.
+  - Calculator results (mil; mask Er 3.8):
+    - 85 ohm differential on L1 (ref L2) or L6 (ref L5): 6.76 width / 8 gap, or 5.63 / 5 where space is tight.
+    - 85 ohm differential on L3 (ref L2 and L4): 6.16 / 8.
+    - 100 ohm differential on L1 (DP, if wanted at 100): 4.69 / 8.
+    - 50 ohm single-ended on L1: 5.94.
+  - Suggested use: L1 and L6 high-speed (PCIe, DP), L2 and L5 solid ground, L3/L4 power and slow signals.
+    Inner copper is only 0.5 oz, so carry VSYS (~10 A) mainly in outer-layer pours.
+  - Re-run the calculator with the final stackup when ordering: JLCPCB revises its tables.
 - First a mechanical placement draft (outline, J1/J2/J3/J4/J5 placed, card outline, height keep-outs, 3D
   stack under the flat cover), marked "not for fab". PCIe routing only after that.
 - To measure on Framework's PCIe test board:
@@ -337,11 +356,16 @@ the community board), are kept locally and not published in this repository.
     the card's finger edge at u -54.3; H3/H4 now sit at (11.7, -9.25) / (11.7, -84.25).
   - Also from the model: an EMI gasket (IFGP6_GPU_EMI_GASKET, u -65..-61, v -45.7..-25.3, up to 3.9 mm)
     sits in the left extension area on the stock module; it belongs to the stock board's EMI and would be
-    left out. J4/J5 orientation is not yet checked against the model.
-  - DRC on draft-2 (2026-11-11), apart from the 359 unrouted connections: J1/J2 overlap and each carry
+    left out.
+  - J4/J5 orientation (2026-12-07), from the model's AFC58 connectors: solder tails at u -44.98 (J4) and
+    34.88 (J5), pins at v 0.70..2.20, nail tabs and FPC entry outboard. Pin 1 is the rear pin on J4 and
+    the front pin on J5, as on Framework's FW_EXPANSION_BAY_PCB drawing. The draft (draft-3) now places
+    them exactly there (J4 turned 270, J5 90); the fan cable keep-outs start at the housings.
+  - DRC on draft-3 (2026-12-07), apart from the 359 unrouted connections: J1/J2 overlap and each carry
     both interposers' holes in their courtyards (expected while they share one position); U4's stock
     MSOP-10 pads (0.5 mm pitch) are closer than the default clearance rule; H2/H4 reference text is near
-    the board edge. No copper-to-edge errors.
+    the board edge; J4's courtyard overlaps J3's by ~0.9 x 1.2 mm at the socket's front end (the bodies
+    stay ~0.5 mm apart; J4 is kept at the stock position for the fan cable). No copper-to-edge errors.
 
 ## Questions for Framework (no graphics module available here)
 

@@ -314,7 +314,7 @@ mk_lib("fw16:J2_FW16_ExpBay_Power", "J", "FW16_ExpBay_Power", rect(-35.56, 5.08,
 FP = {"R0402": "Resistor_SMD:R_0402_1005Metric", "R0603": "Resistor_SMD:R_0603_1608Metric",
       "C0402": "Capacitor_SMD:C_0402_1005Metric", "C0603": "Capacitor_SMD:C_0603_1608Metric",
       "C1206": "Capacitor_SMD:C_1206_3216Metric", "SMB": "Diode_SMD:D_SMB",
-      "TSSOP8": "Package_SO:TSSOP-8_4.4x3mm_P0.65mm", "CP8": "Capacitor_SMD:CP_Elec_8x10.5",
+      "TSSOP8": "Package_SO:TSSOP-8_4.4x3mm_P0.65mm", "TAN7343": "Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X",
       "SOT23": "Package_TO_SOT_SMD:SOT-23", "MSOP10": "Package_SO:MSOP-10_3x3mm_P0.5mm",
       "SOT23_5": "Package_TO_SOT_SMD:SOT-23-5",
       "SIG": "fw16_mxm:FW16_FXBeam_Signal", "PWR": "fw16_mxm:FW16_FXBeam_Power",
@@ -575,8 +575,8 @@ for p, nm in J2_PINS.items():
     else:
         to_nc(pj2[str(p)])
 
-pc1 = place("fw16:C_V", "C1", "EEH-ZA1V101P", 170, PY, fp=FP["CP8"],
-            note="VSYS bulk: Panasonic EEH-ZA1V101P 100 uF 35 V hybrid polymer, 27 mOhm, ~2.3 A ripple (distributor data); 8x10.2 mm (Panasonic datasheet) on CP_Elec_8x10.5 pads; ~10.2 mm tall: place outside the card outline")[0]
+pc1 = place("fw16:C_V", "C1", "47u 35V T521X476M035ATE070", 170, PY, fp=FP["TAN7343"],
+            note="VSYS bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, 70 mOhm ESR, ~1.9-2.4 A ripple (distributor data); EIA 7343-43 (X case) 7.3 x 4.3 x 4.0 mm: fits the front strip beside the interposer stiffener. Add 35 V MLCCs here during layout if the ripple needs it")[0]
 to_power(pc1["1"], "U", "VSYS"); to_power(pc1["2"], "D", "GND"); to_flag(pc1["1"], "L"); to_flag(pc1["2"], "L")
 pd1 = place("fw16:TVS_V", "D1", "SMBJ20A", 195, PY, fp=FP["SMB"],
             note="Littelfuse SMBJ20A: 20 V standoff (= max VSYS), 22.2-24.5 V breakdown, 32.4 V clamp @ 18.6 A, 600 W")[0]
@@ -617,7 +617,7 @@ vres("R40", "10k", U6X - 40, ("pwr", "+3V3"), ("lbl", "EFUSE_PG"), "eFuse PG pul
 vres("C48", "100nF", U6X + 35, ("pwr", "+3V3"), ("pwr", "GND"), "U6 VCC bypass", y=EY, lib="fw16:C_V", fp=FP["C0402"])
 vres("R42", "0R DNP", U6X + 55, ("lbl", "EB_PIN52"), ("lbl", "MXM_PEX_RST"), "DNP: alternative PEX_RST# source = power pin 52 (EXT_SSD1_RST# from the EC in SSD-mode descriptors). For the x8 case where the BIOS drops PEX_RST# after POST (forum t/74018 posts 201-203). Remove R41 when fitting; SSD mode reroutes DP_A AUX (route A only)", y=EY)
 
-pc4 = place("fw16:C_V", "C4", "EEH-ZA1V101P", 300, PY, fp=FP["CP8"], note="PWR_SRC bulk near J3: Panasonic EEH-ZA1V101P 100 uF 35 V hybrid polymer")[0]
+pc4 = place("fw16:C_V", "C4", "47u 35V T521X476M035ATE070", 300, PY, fp=FP["TAN7343"], note="PWR_SRC bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, EIA 7343-43 (X case), 4.0 mm tall; front-left strip, the nearest free board to J3")[0]
 to_power(pc4["1"], "U", "PWR_SRC"); to_power(pc4["2"], "D", "GND"); to_flag(pc4["1"], "L")
 
 # +5V / +3V3 are the host ALW rails from J2 (passive pins), so they need their own PWR_FLAGs

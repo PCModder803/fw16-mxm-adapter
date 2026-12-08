@@ -22,7 +22,7 @@ The community board this started from is on the Framework forum (t/74018).
 | MXM system-board parts | U6 SN74LV1T08 (card PWR_EN = 1.8 V host PWR_EN AND eFuse PG, at 3.3 V; R19 100k pull-down, R40 PG pull-up, C48); R36 PEX_STD_SW# 7.15k pull-down; R37 PWR_GOOD and R38 TH_ALERT# 10k pull-ups | MXM 3.1 sec 3.4.1, Tables 3.6, 3.11, 3.30 |
 | PCIe x8 | R20-R35 0R (host->card), C10-C25 220 nF (card->host) | community board + a-little-wifi frmw-16-MXM-E-port |
 | DisplayPort A (internal panel) | C26-C35 100 nF DC blocking; HPD direct, R14 DNP | Advantech manual: DC blocking + HPD conditioning on the system board |
-| Card power | D1 SMBJ20A; U1 TPS25982 eFuse: ILIM 147R = 9.9 A, UVLO 6.5 V (442k/100k), IMON 1.33k, dVdT 4.7 nF (~1 V/ms), retry 2.2 nF (~100 ms, 4 retries then latch-off); C1/C4 EEH-ZA1V101P | TI datasheet SLVSEI3D equations; SMBJ20A / EEH-ZA1V101P distributor data |
+| Card power | D1 SMBJ20A; U1 TPS25982 eFuse: ILIM 147R = 9.9 A, UVLO 6.5 V (442k/100k), IMON 1.33k, dVdT 4.7 nF (~1 V/ms), retry 2.2 nF (~100 ms, 4 retries then latch-off); C1/C4 KEMET T521X476M035ATE070 (47 uF 35 V polymer tantalum, 4.0 mm tall) | TI datasheet SLVSEI3D equations; SMBJ20A / T521X476M035ATE070 distributor data |
 | 5 V / 3.3 V | host 5V_ALW (2.5 A) / 3V3_ALW (2.0 A), C2/C3 bulk | ExpansionBay README |
 | Power control | host PWR_EN (1.8 V APU GPIO) -> U6 -> MXM PWR_EN; MXM PWR_GOOD -> host PWR_GOOD and pin 53 | MXM 3.1 sec 3.4.1; 1.8 V level from Framework forum t/74018 post 233; U6 per TI SCLS739F |
 | PEX_RST# source | R41 0R (fitted): host PEX_RST#. R42 0R DNP: power pin 52 (EC's EXT_SSD1_RST# in SSD-mode descriptors). Fit one only | Fallback for the BIOS dropping PEX_RST# with x8 descriptors (forum t/74018 posts 201-203) |
@@ -114,9 +114,10 @@ the printed bottom frame below. The positions and the outline live in `layout.py
 generator uses too:
 - Outline: Framework's RX 7700S module board (from `reference/fw_7700s_board_outline.csv`), extended on the
   left, at the rear (to the printed frame's rear wall, which sits 3.7 mm further back) and at the front-left for the MXM socket. 1.2 mm, 6
-  copper layers as a placeholder for a JLCPCB stackup.
+  copper layers on JLCPCB's JLC06121H-3313 stackup (trace widths in `RESEARCH_TODO.md` item 7b).
 - Placed: J1/J2 interposers at the 7700S position, J3 along the left edge with the card extending across the
-  bay, J4/J5 fan connectors near the 7700S positions, a screw hole and a rear insert at the 7700S fixings.
+  bay, J4/J5 fan connectors at the 7700S positions and orientation (checked against Framework's model),
+  C1/C4 bulk capacitors in the front strips either side of the stiffener, a screw hole and a rear insert at the 7700S fixings.
   Everything else sits unplaced beside the board, with nets, so the ratsnest shows. No tracks.
 - Card size: laid out for a Type B card (82 x 105). A Type A card (82 x 70) fits the same socket and the
   same two hold-downs (H3/H4, 66 mm from the finger edge, which is also where Type B cards have their side

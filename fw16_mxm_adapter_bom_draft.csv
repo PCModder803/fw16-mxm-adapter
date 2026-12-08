@@ -62,7 +62,7 @@ R39,100k,Resistor_SMD:R_0603_1608Metric,"GPIO2_EC pull-down: if the EC leaves th
 C44,100nF,Capacitor_SMD:C_0402_1005Metric,U2 VCC bypass
 U3,BR24G32FVT-3GE2,Package_SO:TSSOP-8_4.4x3mm_P0.65mm,"Module EEPROM, 32 Kbit: EC reads 0x50 with 16-bit offsets. A0-A2=GND -> 0x50. WP=GND so the EC can program it. Contents: ExpansionBayConfigurationGenerator PCIE_THERMAL_3RDPARTY with PCIE_MUX_SEL low (keep DP_A AUX) and gpio2 = GPIO_FUNC_ACDC (drives PWR_LEVEL via U2)"
 J2,FW16_ExpBay_Power,fw16_mxm:FW16_FXBeam_Power,Framework Expansion Bay power interposer - pinout from FrameworkComputer/ExpansionBay Electrical/README.md; place at the same XY as J1
-C1,EEH-ZA1V101P,Capacitor_SMD:CP_Elec_8x10.5,"VSYS bulk: Panasonic EEH-ZA1V101P 100 uF 35 V hybrid polymer, 27 mOhm, ~2.3 A ripple (distributor data); 8x10.2 mm (Panasonic datasheet) on CP_Elec_8x10.5 pads; ~10.2 mm tall: place outside the card outline"
+C1,47u 35V T521X476M035ATE070,Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X,"VSYS bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, 70 mOhm ESR, ~1.9-2.4 A ripple (distributor data); EIA 7343-43 (X case) 7.3 x 4.3 x 4.0 mm: fits the front strip beside the interposer stiffener. Add 35 V MLCCs here during layout if the ripple needs it"
 D1,SMBJ20A,Diode_SMD:D_SMB,"Littelfuse SMBJ20A: 20 V standoff (= max VSYS), 22.2-24.5 V breakdown, 32.4 V clamp @ 18.6 A, 600 W"
 U1,TPS25982,fw16_mxm:TI_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP,"TI TPS25982 eFuse (2.7-24 V, 15 A; abs max IN 30 V). RGE0024M, pad 25 = IN, pad 26 = GND (TI 4223975/B land pattern). TPS25983 is pin-compatible (26 V, 20 A)"
 R15,442k 1%,Resistor_SMD:R_0603_1608Metric,UVLO divider: V = 1.2 V x (R15+R16)/R16 = 6.5 V (MXM PWR_SRC min); EN = 3.7 V at 20 V (abs max 7 V)
@@ -76,7 +76,7 @@ U6,SN74LV1T08DBVR,Package_TO_SOT_SMD:SOT-23-5,"TI SN74LV1T08DBVR single-supply A
 R40,10k,Resistor_SMD:R_0603_1608Metric,"eFuse PG pull-up (PG is open drain, high once PWR_SRC is in range)"
 C48,100nF,Capacitor_SMD:C_0402_1005Metric,U6 VCC bypass
 R42,0R DNP,Resistor_SMD:R_0603_1608Metric,DNP: alternative PEX_RST# source = power pin 52 (EXT_SSD1_RST# from the EC in SSD-mode descriptors). For the x8 case where the BIOS drops PEX_RST# after POST (forum t/74018 posts 201-203). Remove R41 when fitting; SSD mode reroutes DP_A AUX (route A only)
-C4,EEH-ZA1V101P,Capacitor_SMD:CP_Elec_8x10.5,PWR_SRC bulk near J3: Panasonic EEH-ZA1V101P 100 uF 35 V hybrid polymer
+C4,47u 35V T521X476M035ATE070,Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X,"PWR_SRC bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, EIA 7343-43 (X case), 4.0 mm tall; front-left strip, the nearest free board to J3"
 C2,47uF 10V,Capacitor_SMD:C_1206_3216Metric,+5V bulk near J3 (host 5V_ALW)
 C3,22uF 10V,Capacitor_SMD:C_1206_3216Metric,+3V3 bulk near J3 (host 3V3_ALW)
 J4,AFC58-S04FIA-R1,fw16_mxm:Hefeng_AFC58-S04F_1x04_P0.5mm_Horizontal,"Fan0: Zhejiang Hefeng AFC58-S04FIA-R1 (FW ref design J200/J201), 0.5 mm FPC lower contact; 1 +12V, 2 SPEED, 3 PWM, 4 GND (FW_EXPANSION_BAY_PCB sheet 2)"

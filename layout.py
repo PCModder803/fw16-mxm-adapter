@@ -10,7 +10,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ------------------------------------------------------------------ placement decisions (all in u, v)
 BOARD_THICKNESS = 1.2          # Framework's board and inserts (RESEARCH_TODO item 6)
-COPPER_LAYERS = 6              # placeholder until a JLCPCB impedance stackup is chosen
+COPPER_LAYERS = 6
+# JLCPCB 6-layer 1.2 mm stackup JLC06121H-3313 ("Standard"; finished 1.14 mm +-10 %), from JLCPCB's
+# impedance page and calculator (RESEARCH_TODO item 7b has the table and trace widths):
+#   L1 1 oz | 3313 prepreg 0.0994 | L2 0.5 oz | core 0.35 | L3 0.5 oz | 2116 prepreg ~0.11 | L4 0.5 oz |
+#   core 0.35 | L5 0.5 oz | 3313 prepreg 0.0994 | L6 1 oz
+STACKUP = "JLC06121H-3313"
 # Stiffener over the interposers, module side: u -21.2..21.2, v -5.25..0.3, 4.45 mm above the board top.
 STIFFENER = (-21.2, -5.25, 21.2, 0.3)
 CARD_GAP = 2.7                 # S55B, PCB to card underside
@@ -30,9 +35,16 @@ CARD_A = (CARD_U_LEFT, CARD[1], CARD_U_LEFT + 70.0, CARD[3])
 # The card's finger edge is taken on the peg line (consistent with the 66 mm hold-downs; check against
 # the MXM 3.1 mechanical drawing). Footprint +y points toward the card.
 J3_U, J3_V = CARD_U_LEFT, (CARD[1] + CARD[3]) / 2
-# Fan connectors near where the 7700S board has them (model SP010036Q00_AFC58 at v 1.45), moved 1 mm
-# back so the nail pads clear the board edge; orientation not yet checked against the model.
-J4_UV, J5_UV = (-46.3, 0.45), (37.22, 0.45)
+# Fan connectors (Hefeng AFC58-S04FIA-R1) where the 7700S board has them, from the model
+# (SP010036Q00_AFC58): solder tails at u -44.98 / 34.88, pins at v 0.70..2.20, nail tabs and the FPC
+# entry outboard (housings u -50.0..-44.7 and 34.6..39.9). Pin 1 is the rear pin on J4 (left) and the
+# front pin on J5 (right), as on Framework's FW_EXPANSION_BAY_PCB drawing. generate_pcb.py turns J4 270
+# and J5 90 degrees so the footprints' nail pads face outboard.
+J4_UV, J5_UV = (-44.98, 1.45), (34.88, 1.45)
+J4_ROT, J5_ROT = 270, 90
+# Bulk capacitors (KEMET T521X476M035ATE070, 7.3 x 4.3 x 4.0 mm polymer tantalum) in the front strips
+# either side of the stiffener, clear of the card and under the stiffener's 4.45 mm height.
+C4_UV, C1_UV = (-34.0, 0.0), (28.5, 0.0)
 # Mounting features from the 7700S board: screw into a shell boss; rear insert (same ES00000NY00).
 MOUNT_SCREW = (44.675, -6.15)
 REAR_INSERT = (-17.325, -83.65)
@@ -48,8 +60,8 @@ WALLS = [(-73.29, 5.2), (-73.29, REAR_INNER), (58.64, REAR_INNER), (58.64, 5.2)]
 # housing and the card); M2 heat-set insert in a dia 6.0 boss up to 5.0 mm above the board's underside.
 COVER_BOSSES = [(-66.0, -65.6), (55.0, -65.6)]
 KEEPOUTS = [
-    ((-73.29, 0.0, -46.08, 5.2), "FAN FPC / CABLE"),
-    ((36.03, 0.0, 58.64, 5.2), "FAN FPC / CABLE"),
+    ((-73.29, 0.0, -50.0, 5.2), "FAN FPC / CABLE"),
+    ((39.9, 0.0, 58.64, 5.2), "FAN FPC / CABLE"),
 ]
 
 # ------------------------------------------------------------------ outline
