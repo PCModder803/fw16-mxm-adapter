@@ -150,6 +150,8 @@ no wall to sit on any more. What they are for isn't known.
   - A large-format printer (360 mm class) or a print service can do it in one piece. JLCPCB's
     3D-printing service (MJF nylon or SLA resin) is the simplest, since the PCB is going there anyway.
     Check its current maximum part size before ordering.
+- The cover is about 357 x 37 x 15 mm with walls of 1.4-1.5 mm, so the same limits apply: a print service, or
+  split it. Print it in the same material as the frame.
 - Material: not PLA (softens at ~55-60 C, too close to a GPU). PETG, ASA, nylon (PA12 MJF) or PA-CF.
 
 ## Rebuilding
@@ -158,9 +160,10 @@ no wall to sit on any more. What they are for isn't known.
 python -m venv cadenv
 cadenv/Scripts/python -m pip install cadquery-ocp
 cadenv/Scripts/python generate_frame.py
+cadenv/Scripts/python generate_cover.py     # after the frame: it is checked against it
 ```
 
-It needs Framework's `FW_GRAPHICS_MODULE_REF_00-1.stp` in `reference/`. The adapter's outline and
+They need Framework's `FW_GRAPHICS_MODULE_REF_00-1.stp` in `reference/`. The adapter's outline and
 positions come from `layout.py`, the same module `generate_pcb.py` uses, so the frame follows any layout
 change.
 
