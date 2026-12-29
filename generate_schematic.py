@@ -576,7 +576,7 @@ for p, nm in J2_PINS.items():
         to_nc(pj2[str(p)])
 
 pc1 = place("fw16:C_V", "C1", "47u 35V T521X476M035ATE070", 170, PY, fp=FP["TAN7343"],
-            note="VSYS bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, 70 mOhm ESR, ~1.9-2.4 A ripple (distributor data); EIA 7343-43 (X case) 7.3 x 4.3 x 4.0 mm: fits the front strip beside the interposer stiffener. Add 35 V MLCCs here during layout if the ripple needs it")[0]
+            note="VSYS bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, 70 mOhm ESR, ~1.9-2.4 A ripple (distributor data); EIA 7343-43 (X case) 7.3 x 4.3 x 4.0 mm: sits in the front-left strip beside J2. Add 35 V MLCCs here during layout if the ripple needs it")[0]
 to_power(pc1["1"], "U", "VSYS"); to_power(pc1["2"], "D", "GND"); to_flag(pc1["1"], "L"); to_flag(pc1["2"], "L")
 pd1 = place("fw16:TVS_V", "D1", "SMBJ20A", 195, PY, fp=FP["SMB"],
             note="Littelfuse SMBJ20A: 20 V standoff (= max VSYS), 22.2-24.5 V breakdown, 32.4 V clamp @ 18.6 A, 600 W")[0]

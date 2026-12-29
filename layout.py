@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD_THICKNESS = 1.2          # Framework's board and inserts (RESEARCH_TODO.md, Reference: board and fixings)
 COPPER_LAYERS = 6
 # JLCPCB 6-layer 1.2 mm stackup JLC06121H-3313 ("Standard"; finished 1.14 mm +-10 %), from JLCPCB's
-# impedance page and calculator (RESEARCH_TODO.md item 5 has the trace widths):
+# impedance page and calculator (RESEARCH_TODO.md item 4 has the trace widths):
 #   L1 1 oz | 3313 prepreg 0.0994 | L2 0.5 oz | core 0.35 | L3 0.5 oz | 2116 prepreg ~0.11 | L4 0.5 oz |
 #   core 0.35 | L5 0.5 oz | 3313 prepreg 0.0994 | L6 1 oz
 STACKUP = "JLC06121H-3313"
@@ -42,9 +42,10 @@ J3_U, J3_V = CARD_U_LEFT, (CARD[1] + CARD[3]) / 2
 # and J5 90 degrees so the footprints' nail pads face outboard.
 J4_UV, J5_UV = (-44.98, 1.45), (34.88, 1.45)
 J4_ROT, J5_ROT = 270, 90
-# Bulk capacitors (KEMET T521X476M035ATE070, 7.3 x 4.3 x 4.0 mm polymer tantalum) in the front strips
-# either side of the stiffener, clear of the card and under the stiffener's 4.45 mm height.
-C4_UV, C1_UV = (-34.0, 0.0), (28.5, 0.0)
+# Bulk capacitors (KEMET T521X476M035ATE070, 7.3 x 4.3 x 4.0 mm polymer tantalum), turned 90 degrees in
+# the front-left strip: VSYS comes in on J2, the left interposer, and J3's PWR_SRC pins (E1/E2) are at the
+# socket's front end. C1 (VSYS) next to J2, C4 (PWR_SRC) next to J3, ~9 mm between them for D1 and U1.
+C4_UV, C1_UV = (-41.0, 0.0), (-27.0, 0.0)
 # Mounting features from the 7700S board: screw into a shell boss; rear insert (same ES00000NY00).
 MOUNT_SCREW = (44.675, -6.15)
 REAR_INSERT = (-17.325, -83.65)

@@ -2,7 +2,7 @@
   (version 20240108)
   (generator "fw16_mxm_gen")
   (layer "F.Cu")
-  (descr "Zhejiang Hefeng AFC58-S04FIA-R1 0.5 mm FPC connector, lower contact, 4 circuits (Framework fan J200/J201). Land pattern from the Hefeng customer drawing; nail-pad position read from the drawing, verify before fab.")
+  (descr "Zhejiang Hefeng AFC58-S04FIA-R1 0.5 mm FPC connector, lower contact, 4 circuits (Framework fan J200/J201). Land pattern from the Hefeng customer drawing, nail pads checked against its dimensions and Framework's model.")
   (property "Reference" "REF**" (at 0 -2.2 0) (layer "F.SilkS")
     (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "Hefeng_AFC58-S04F_1x04_P0.5mm_Horizontal" (at 0 2.2 0) (layer "F.Fab")

@@ -17,13 +17,7 @@ the lid and hinge clear it at every angle and that the module still slides in an
 top cover 3.7 mm deeper. Details and the other frame checks: `FRAME_PLAN.md`, "Open checks before
 printing".
 
-### 2. Interposer footprints (J1/J2)
-- Add a bottom-side copper ring (> 4.0 mm) round each 2.7 mm interposer hole to solder the ES00000NY00
-  insert's flange. Framework's riser has the inserts on the bottom and the interposers on top.
-- The pad geometry came from the community board and is not checked against the FXBeam drawing.
-- J1 and J2 share one origin, so they must stay at the same XY.
-
-### 3. Cooler for the bare card
+### 2. Cooler for the bare card
 - Needs a heatsink / heat-pipe or vapor-chamber assembly on the GPU die, the four GDDR6 chips (pads),
   the 9 power stages along the edge opposite the fingers (and the inductors if possible), and the side
   regulators near U2301 / U2302. It must fit under the printed flat cover and reach the two fans.
@@ -34,22 +28,20 @@ printing".
   nothing on the card's back blocks a thin backplate.
 - Room (S55B on a 1.2 mm board, cover flat at 15.3 mm): ~8.4 mm above the die, ~5.0 mm above the
   inductors, 5.1 mm between the card's rear edge and the rear wall.
-- It must also clear C1/C4 (4.0 mm tall) in the strips in front of the card. The stock 7700S heatsink
+- It must also clear C1/C4 (4.0 mm tall) in the front-left strip. The stock 7700S heatsink
   sits ~5-6 mm above the board's underside over the front-left strip.
 
-### 4. Check before the PCB goes to fab
+### 3. Check before the PCB goes to fab
 - Type A cards: H3/H4 (66 mm from the finger edge) are taken to suit both types. Confirm on a Type A
   card or the MXM mechanical drawing.
-- J4/J5 nail-pad position on the Hefeng AFC58 footprint: read off the drawing; check it.
-- U1 (TPS25982, RGE0024M): window the paste on the exposed pads per TI's stencil drawing.
-- U4's stock MSOP-10 pads are closer than the default clearance rule: set a local rule or a net class.
+- Order ENIG: Framework's drawing asks for gold contact pads under the interposers.
 - J3 and the Framework inserts are unlikely to be in JLCPCB's assembly library: source them separately
   or hand-solder.
 - Re-run JLCPCB's impedance calculator with the final stackup (they revise their tables).
 
 ## PCB layout (next design step)
 
-### 5. Layout
+### 4. Layout
 - Stackup: JLCPCB JLC06121H-3313, 6 layers, 1.2 mm (finished 1.14 mm +-10 %):
   L1 1 oz | 3313 prepreg 0.0994 mm (Er 4.1) | L2 0.5 oz | core 0.35 mm (Er 4.6) | L3 0.5 oz |
   2116 prepreg ~0.11 mm (Er 4.16) | L4 0.5 oz | core 0.35 mm | L5 0.5 oz | 3313 prepreg 0.0994 mm | L6 1 oz.
@@ -61,17 +53,30 @@ printing".
 - Layers: L1 and L6 high-speed (PCIe, DP), L2 and L5 solid ground, L3/L4 power and slow signals. Inner
   copper is 0.5 oz, so carry VSYS (~10 A) mainly in outer-layer pours.
 - PCIe: lane order must match; P/N swaps within a pair are tolerated (forum t/74018 post 173).
-- C1 may move once it is known which interposer carries VSYS; add 35 V MLCCs by C1/C4 if the eFuse
-  output needs more than the two 47 uF tantalums.
+- Main power path: J2 pins 1-14 -> D1 -> C1 -> U1 -> C4 -> J3 E1/E2, all along the front-left strip. C1 and
+  C4 are placed ~9 mm apart for U1. Add 35 V MLCCs by C1/C4 if the eFuse output needs more than the
+  two 47 uF tantalums.
+- U1: TI puts 0.2 mm vias under the exposed pads (x 0 and +-1.1; y -1.1, -0.15, +0.925); plug or tent
+  those under the paste.
+- J1 and J2 share one origin, so they must stay at the same XY.
+- Add test points for the EEPROM (SDA, SCL, 3V3, GND) so it can be programmed on the board.
 - Add a test point on power pin 53 (FBVDD_PWRGD).
 - Keep R20-R35 as 0402 pads (0R now) in case host-side caps are ever needed.
-- Current draft (draft-3) DRC, apart from the 359 unrouted connections: J1/J2 overlap (expected, see
-  item 2); U4's pads (item 4); H2/H4 reference text near the edge; J4's courtyard overlaps J3's by
-  ~0.9 x 1.2 mm (bodies ~0.5 mm apart; J4 stays at the stock position for the fan cable).
+- Current draft (draft-4) DRC, apart from the 359 unrouted connections: J1/J2 overlap (expected, shared
+  origin), with their locating holes inside each other's courtyards; reference text of J1/J2, H2 and H4;
+  J4's courtyard overlaps J3's by ~0.9 x 1.2 mm (bodies ~0.5 mm apart; J4 stays at the stock position for
+  the fan cable).
 
-### 6. EEPROM descriptor
-Write it from ExpansionBayConfigurationGenerator `PCIE_THERMAL_3RDPARTY` with the two changes listed in
-`README.md` ("How the FW16 EC handles the bay"): GPU_PCIE_MUX_SEL LOW and gpio2 as GPIO_FUNC_ACDC.
+### 5. Fan speed under load
+The EC does not use the adapter's sensor for fan speed (`README.md`, "How the FW16 EC handles the bay").
+The EEPROM keeps the fans at 1500 rpm or more, which is not enough for a 100 W card. Needed: a small
+program on the laptop that raises the fans with the card's temperature, or a supported way from Framework
+(question 8.2).
+
+### 6. Overheat shutdown (decision)
+The published EC code does nothing with TH_OVERT#. Proposal: let TH_OVERT# switch the eFuse U1 off on the
+adapter itself (pull its EN/UVLO net EF_EN low) and hold it off until the laptop powers the module down.
+Not in the schematic yet.
 
 ## On the first build
 
@@ -83,8 +88,8 @@ Write it from ExpansionBayConfigurationGenerator `PCIE_THERMAL_3RDPARTY` with th
 - x8 reset: with an x8 descriptor the BIOS may drop PEX_RST# after POST (forum t/74018 posts 201-203).
   If the card drops off the bus, remove R41 and fit R42 (PEX_RST# from power pin 52, EC's EXT_SSD1_RST#,
   SSD-mode descriptors only; costs DP_A AUX). Whether SSD mode can still run the card at x8 is unknown.
-- TH_OVERT# is routed to PROCHOT_N; check whether the EC cuts bay power on it (MXM needs power off within
-  500 ms).
+- EEPROM: flash it, then check with `framework_tool` that the EC accepts it and that both fans run.
+- Pull TH_OVERT# low and check that the card's power goes off within 500 ms.
 - PWR_LEVEL: measure how much power the card drops to on battery (MXM requires at least 20 %).
 - Dump the VBIOS (U5 on the card's back is probably its flash) and read its display-connector table,
   for route B below.
@@ -94,13 +99,14 @@ Write it from ExpansionBayConfigurationGenerator `PCIE_THERMAL_3RDPARTY` with th
 ### 8. Framework
 1. What does ALL_GPWRGD gate on the APU side, and does Framework's AMD module tie FBVDD_PWRGD (pin 53)
    to its power-good?
-2. What voltage and resistor value are the ID0/ID1 pull-ups? (On EC sheet 58, not in the published PDF.
-   3.3 V through 100k into 330k would give 2.53 V, above the 2040-2197 mV window, so one of the two
-   differs.)
+2. Is there a supported way for a third-party module's temperature sensor to drive the bay fans?
 3. Does the BIOS use the EC's GPU_PRESENT flag (set only for vendor GPU_AMD_R23M) to decide whether to
    offer the internal-panel eDP mux? What does a third-party module need to use it?
 4. What link rate and features does the internal panel need on DP_A (lanes, HBR2/HBR3, PSR)?
-5. Does the EC cut bay power if the module asserts PROCHOT_N (signal pin 65)?
+5. What happens when a module pulls GPU_TH_OVERT# (signal pin 65) low? The published EC code has no handler.
+6. What voltage and resistor value are the ID0/ID1 pull-ups? (On EC sheet 58, not in the published PDF.
+   3.3 V through 100k into 330k would give 2.53 V, above the 2040-2197 mV window, so one of the two
+   differs.)
 
 ### 9. X-Vision
 1. With PWR_LEVEL pulled low, what power does the card drop to?

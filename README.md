@@ -39,23 +39,25 @@ The community board this started from is on the Framework forum (t/74018).
   from the FW16 mainboard's own sensor UTH1 (7040 interface schematic p.9).
 - `TI_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP` (U1): TI example board layout 4223975/B. Pads 0.575 x 0.24 at
   0.5 mm, rows at 3.825 mm; pad 25 (IN) 2.7 x 1.45 at y -0.625, pad 26 (GND) 2.7 x 0.85 at y +0.925.
-  Paste is not windowed yet; use TI's stencil drawing.
+  Paste on both is split into windows per TI's stencil example (0.125 mm stencil).
 - `Hefeng_AFC58-S04F_1x04_P0.5mm_Horizontal` (J4/J5): Hefeng drawing. Pads 0.30 x 1.10 at 0.5 mm; nail pads
-  1.0 x 2.0, inner edge 1.60 from pin 1, top edge 1.60 below the signal pads (read off the drawing; check it).
+  1.0 x 2.0, inner edge 1.60 from pin 1, top edge 1.60 below the signal pads.
 - Crops of the source drawings for both, and for the fan pinout, are kept locally in `reference/evidence/`
   (not published here).
 - The interposer and MXM footprints in `fw16_mxm.pretty` were built from the community board in `reference/`:
   - `FW16_FXBeam_Signal` / `FW16_FXBeam_Power`: the community interposer footprint split in two, with pads
     renumbered by position to the Framework README pin numbers. This also removes the duplicate PJ1/PJ2/PJ3
     pad bug. Both footprints keep the original origin, so **J1 and J2 must be placed at the same XY**.
-    The pad geometry is unverified against the FXBeam drawing.
+    All 148 pads match Framework's FW_EXPANSION_BAY_PCB drawing (within 0.01 mm); that drawing asks for
+    gold contact pads (order ENIG). The contacts get no solder paste.
   - `MXM3_AS0B826-S55B-7H`: the merged power pads are split so every MXM pin has a pad.
     S55B is chosen: 5.5 mm overall with a 2.7 mm gap under the card (Critical Link wiki; Foxconn's sheet
     gives only the overall height). The adapter PCB is 1.2 mm, matching Framework's reference board and its
     M2 inserts. Checked against Foxconn's AS-series datasheet: all pad positions match; pegs set to its
     1.10 / 1.60 mm; courtyard added.
   - The 2.7 mm interposer screw holes are 16.65 mm apart, matching Framework's FW_EXPANSION_BAY_PCB_0807
-    drawing (`reference/framework_pcb_ref/`). They still need a solder ring for the ES00000NY00 insert.
+    drawing (`reference/framework_pcb_ref/`). Each has a 4.8 mm
+    solder ring on the underside for the ES00000NY00 insert (4.0 mm flange).
 - Every symbol pin has a matching footprint pad (checked from the netlist); all 88 parts have footprints.
 
 ## How the FW16 EC handles the bay (from FrameworkComputer/EmbeddedController, lotus sources)
@@ -65,12 +67,20 @@ The community board this started from is on the Framework forum (t/74018).
   with 16-bit offsets on I2C_PORT_GPU0, the ALW bus.
 - **VSYS and the fans are enabled only by the EEPROM descriptor.** A blank EEPROM makes the EC fall back
   to dual-SSD mode (PCIe x4x2) with no GPU power.
-- Program the descriptor from ExpansionBayConfigurationGenerator `PCIE_THERMAL_3RDPARTY`. That gives
-  PCIE_8X1, VSYS_EN, FAN_EN, 3V_5V_EN and an F75303 at 0x4D for fan control. Two changes:
+- The descriptor is `eeprom/adapter_eeprom.bin`, built by `eeprom/generate_eeprom.py` (see "EEPROM" below).
+  It follows ExpansionBayConfigurationGenerator's `PCIE_THERMAL_3RDPARTY`: PCIE_8X1, VSYS_EN, FAN_EN,
+  3V_5V_EN and an F75303 at 0x4D. Main changes:
   - `GPU_PCIE_MUX_SEL` to LOW: the template sets it HIGH, which reroutes DP_A AUX to the SSD2 PCIe clock.
   - `gpio2` (GPU_2A2_GPIO2_EC) to `GPIO_FUNC_ACDC`, `GPIO_OUTPUT_LOW`, `POWER_S3`, as in Framework's r23m
     descriptor. The EC then drives it with `extpower_is_present()` (high on any external power), which
     sets the card's PWR_LEVEL through U2. Left as the template's input, the card stays at reduced power.
+- **The card's heat does not control the fans.** The EC reads the F75303 but sets the bay fans only from
+  the APU and from Framework's own GPU modules' die sensor (`thermal.c`, both the 7040 branch and
+  fwk-sunflower-dahlia-2026-09-30). The descriptor therefore keeps the fans running at 1500 rpm or more;
+  under load, software on the laptop must raise them (`framework_tool --fansetduty`).
+- **Nothing in the published EC code acts on TH_OVERT#.** It is named as a pin that "cannot be controlled
+  directly", with no handler, so the bay may stay powered when the card signals an overheat. MXM needs
+  power off within 500 ms. See `RESEARCH_TODO.md` item 6.
 - The EC sets `GPU_PRESENT`, which the internal-panel eDP mux path uses, only for vendor `GPU_AMD_R23M`.
   Driving the laptop's own screen from the MXM card may need firmware changes.
 - Power pins 52/53 are `GPU_1F3_MUX1` / `GPU_1G3_MUX2` in the EC ("cannot be controlled directly"):
@@ -80,6 +90,15 @@ The community board this started from is on the Framework forum (t/74018).
 - On Framework's own AMD module, GPIO0_EC is the temperature-fault input, GPIO1_EC is HPD from its PD
   controller, and GPIO2_EC is the AC/DC-mode output. GPIO3_EC is unused.
 
+## EEPROM
+`python eeprom/generate_eeprom.py` writes `eeprom/adapter_eeprom.bin` (210 bytes) and lists what is in it;
+the script's header explains each setting. The same code reproduces Framework's sample AMD descriptor byte
+for byte. The adapter's file has not been tried on hardware. Program it into U3 at address 0:
+- with an I2C EEPROM programmer (24C32, 3.3 V) before the first installation; a blank EEPROM leaves the
+  card and fans without power; or
+- with `framework_tool --flash-gpu-descriptor-file adapter_eeprom.bin` in the laptop. Whether that works on
+  a blank module is untested.
+
 ## Placeholders still in the design (TBD)
 - U4 F75303M ALERT#/THERM# are open-drain and left unconnected; they need pull-ups only if something
   reads them.
@@ -87,7 +106,7 @@ The community board this started from is on the Framework forum (t/74018).
 - Unconnected by choice: TH_PWM, GPIO0/1/3_EC, DGPU_PWM_SEL, WAKE#, MXM SMB_CLK/DAT, power pins 52/54.
 - Cover: the stock cover is too low over the card. It needs a 3D-printed replacement whose inside is flat
   at the 15.3 mm level. With S55B on 1.2 mm that leaves ~5 mm over the inductors and ~8.4 mm over the die
-  for the cooler. See `FRAME_PLAN.md` and `RESEARCH_TODO.md` item 3.
+  for the cooler. See `FRAME_PLAN.md` and `RESEARCH_TODO.md` item 2.
 - PWR_LEVEL: U2 (74LVC1G07) pulls the card's PWR_LEVEL low whenever GPIO2_EC is low, i.e. on battery.
   The card must then cut power by at least 20% (MXM 3.1 sec 3.4.14); how much the X-Vision VBIOS actually
   cuts is unknown. Leave U2 unfitted for always-full power.
@@ -114,10 +133,10 @@ the printed bottom frame below. The positions and the outline live in `layout.py
 generator uses too:
 - Outline: Framework's RX 7700S module board (from `reference/fw_7700s_board_outline.csv`), extended on the
   left, at the rear (to the printed frame's rear wall, which sits 3.7 mm further back) and at the front-left for the MXM socket. 1.2 mm, 6
-  copper layers on JLCPCB's JLC06121H-3313 stackup (trace widths in `RESEARCH_TODO.md` item 5).
+  copper layers on JLCPCB's JLC06121H-3313 stackup (trace widths in `RESEARCH_TODO.md` item 4).
 - Placed: J1/J2 interposers at the 7700S position, J3 along the left edge with the card extending across the
   bay, J4/J5 fan connectors at the 7700S positions and orientation (checked against Framework's model),
-  C1/C4 bulk capacitors in the front strips either side of the stiffener, a screw hole and a rear insert at the 7700S fixings.
+  C1/C4 bulk capacitors in the front-left strip between J2 (which carries VSYS) and J3's power pins, a screw hole and a rear insert at the 7700S fixings.
   Everything else sits unplaced beside the board, with nets, so the ratsnest shows. No tracks.
 - Card size: laid out for a Type B card (82 x 105). A Type A card (82 x 70) fits the same socket and the
   same two hold-downs (H3/H4, 66 mm from the finger edge, which is also where Type B cards have their side
@@ -143,8 +162,8 @@ changes, the fit check and what to check first (the laptop's clearance behind th
 The frame files are CC BY 4.0, credited to Framework Computer (`mechanical/README.md`).
 
 ## Still to do
-`RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the interposer footprints,
-the cooler, PCB layout, the EEPROM descriptor, bring-up checks and the questions still to send.
+`RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the cooler, the overheat
+shutdown, PCB layout, bring-up checks and the questions still to send.
 
 `generate_schematic.py` regenerates the schematic (python3 generate_schematic.py out.kicad_sch);
 edit it, or have Claude Code edit it, instead of hand-editing the .kicad_sch.
