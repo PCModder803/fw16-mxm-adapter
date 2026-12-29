@@ -42,10 +42,75 @@ J3_U, J3_V = CARD_U_LEFT, (CARD[1] + CARD[3]) / 2
 # and J5 90 degrees so the footprints' nail pads face outboard.
 J4_UV, J5_UV = (-44.98, 1.45), (34.88, 1.45)
 J4_ROT, J5_ROT = 270, 90
-# Bulk capacitors (KEMET T521X476M035ATE070, 7.3 x 4.3 x 4.0 mm polymer tantalum), turned 90 degrees in
-# the front-left strip: VSYS comes in on J2, the left interposer, and J3's PWR_SRC pins (E1/E2) are at the
-# socket's front end. C1 (VSYS) next to J2, C4 (PWR_SRC) next to J3, ~9 mm between them for D1 and U1.
-C4_UV, C1_UV = (-41.0, 0.0), (-27.0, 0.0)
+# Bulk capacitors (KEMET T521X476M035ATE070, 7.3 x 4.3 x 4.0 mm polymer tantalum) in the front-left strip.
+# Main power runs right to left: J2 (VSYS) -> C1 -> D1 -> U1 -> C4 -> J3 E1/E2. The strip is in front of
+# the card, so the tall parts fit there. Plus sides face the card.
+C4_UV, C1_UV = (-41.4, 0.0), (-26.75, 0.0)
+
+# ------------------------------------------------------------------ part placement: ref -> (u, v, rotation)
+PLACE = {
+    "C1": (*C1_UV, 270), "C4": (*C4_UV, 270), "D1": (-31.55, 0.0, 270), "U1": (-36.4, 0.0, 180),
+    # eFuse support parts. U1's signal pins face the card.
+    "R17": (-34.8, -4.1, 90), "R18": (-36.37, -4.1, 90), "C43": (-37.94, -4.1, 90),
+    "R16": (-31.6, -4.6, 0), "R15": (-34.6, -7.3, 90), "C42": (-36.2, -7.3, 90), "R40": (-37.8, -7.3, 90),
+    # overheat shutdown
+    "Q3": (-31.6, -7.6, 0), "R47": (-31.6, -10.2, 0), "U7": (-32.2, -12.4, 180), "C51": (-32.2, -14.3, 0),
+    "R45": (-28.7, -7.3, 90), "R46": (-27.1, -7.3, 90), "C50": (-28.7, -9.9, 0),
+    "R44": (-32.6, -15.7, 0), "C49": (-32.2, -17.1, 0),
+    "D2": (-46.0, -22.2, 0), "R43": (-46.0, -24.1, 0),
+    # J3 control signals (v -17..-23) and 5 V
+    "C2": (-39.9, -12.7, 180), "U6": (-39.9, -15.8, 0), "C48": (-36.9, -15.8, 90),
+    "U2": (-39.9, -19.45, 0), "C44": (-36.9, -19.45, 90),
+    "R37": (-46.0, -14.6, 0), "R6": (-46.0, -16.4, 0), "R36": (-46.0, -18.2, 0), "R38": (-46.0, -25.9, 0),
+    "R19": (-34.4, -19.0, 0), "R39": (-34.4, -20.7, 0),
+    "R41": (-46.8, -57.0, 180), "R42": (-46.2, -58.6, 180),
+    # 3.3 V and card-present at J3's rear end
+    "C3": (-39.7, -84.9, 0), "R7": (-44.0, -86.4, 180),
+    # J2 side
+    "R1": (-4.0, -7.7, 90), "R13": (-6.0, -7.7, 90),
+    # J1 side
+    "R2": (16.0, -8.0, 90), "R8": (17.7, -8.0, 90), "R5": (19.4, -8.0, 90), "R14": (21.1, -8.0, 90),
+    # module EEPROM and fan sensor, front-right strip (no card above); remote diodes under the card
+    "U3": (26.0, 0.3, 90), "U4": (29.7, 0.3, 270), "R3": (24.4, -6.5, 90), "R4": (26.0, -6.5, 90),
+    "C52": (25.0, -4.3, 180),
+    "C45": (30.9, -4.0, 90), "C46": (29.2, -4.0, 180), "C47": (28.8, -5.2, 180),
+    "Q1": (21.0, -40.0, 0),        # card VRM: between the phase drivers, next to the power-stage capacitors
+    "Q2": (7.0, -50.0, 0),         # card memory: between the two rear GDDR6 chips
+}
+# PCIe lanes at J3 (lane centres in v). Each pair is two 0402 parts 1.02 mm apart; lanes sit 1.5 mm apart, so
+# neighbours go in different columns. RX capacitors next to J3's inner row; TX links further out, which
+# leaves room between them for the vias (TX has to pass under the socket to J3's outer row).
+def _pairs(first, lanes, col, start):
+    out = {}
+    for i, v in enumerate(lanes):
+        u = col[(i + start) % 2]
+        out[first + 2 * i] = (u, round(v - 0.51, 2), 180); out[first + 2 * i + 1] = (u, round(v + 0.51, 2), 180)
+    return out
+PLACE.update({f"C{n}": p for n, p in _pairs(10, [-53.5, -52.0, -50.5, -47.0, -45.5, -44.0, -42.5, -41.0], (-46.8, -44.4), 0).items()})
+PLACE.update({f"R{n}": p for n, p in _pairs(20, [-53.75, -52.25, -50.75, -46.75, -45.25, -43.75, -42.25, -40.75], (-38.6, -36.2), 0).items()})
+PLACE.update({f"C{n}": p for n, p in _pairs(26, [-80.0, -81.5, -83.0, -84.5, -86.0], (-46.8, -44.4), 0).items()})
+
+# ------------------------------------------------------------------ heights under the card
+# Parts on the back of the X-Vision card, read off reference/card_photos/xvision_rx6600xt_back.jpg (scaled to the
+# 82 x 105 mm card, about +-1 mm). The tallest, the polymer capacitors, are 1.8 mm by caliper; the other
+# heights are package maxima, not measured. First match wins; elsewhere CARD_BACK_DEFAULT.
+CARD_BACK_DEFAULT = 1.25
+CARD_BACK = [
+    ((26.5, -81.0, 45.5, -5.75), 1.8, "polymer capacitors"),
+    ((18.4, -71.5, 28.5, -63.5), 1.8, "polymer capacitor"),
+    ((-19.0, -20.0, 0.6, -6.5), 1.8, "polymer capacitors"),
+    ((-29.0, -16.5, -21.5, -9.5), 1.8, "stacked ceramics"),
+    ((-30.3, -87.75, -4.0, -77.5), 1.8, "U5 (SO-8), large ceramics"),
+    ((-43.0, -21.3, -36.8, -11.3), 0.6, "bare"),
+    ((-42.2, -87.75, -36.8, -82.0), 0.6, "bare"),
+]
+# GPU cooler screws through the card (standard 46 mm square), dia 8 kept clear of anything over 0.6 mm.
+GPU_SCREWS = [(3.5, -32.7), (3.5, -78.8), (-42.5, -32.8), (-42.5, -78.8)]
+# Maximum part heights by footprint (mm).
+PART_HEIGHT = {"R_0402": 0.4, "R_0603": 0.55, "C_0402": 0.55, "C_0603": 0.9, "C_1206": 1.8, "D_SOD-323": 1.1,
+               "SOT-23-5": 1.45, "SOT-23": 1.12, "VSSOP-8": 0.9, "VQFN-24": 1.0, "TSSOP-8": 1.2, "MSOP-10": 1.1,
+               "D_SMB": 2.65, "CP_EIA-7343-43": 4.3}
+
 # Mounting features from the 7700S board: screw into a shell boss; rear insert (same ES00000NY00).
 MOUNT_SCREW = (44.675, -6.15)
 REAR_INSERT = (-17.325, -83.65)

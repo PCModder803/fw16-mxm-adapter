@@ -561,6 +561,7 @@ to_power(pu3["7"], "R", "GND", 5.08)
 to_power(pu3["8"], "R", "+3V3", 5.08)
 to_label(pu3["6"], "R", "EXP_SCL")
 to_label(pu3["5"], "R", "EXP_SDA")
+vres("C52", "100nF", 365, ("pwr", "+3V3"), ("pwr", "GND"), "U3 VCC bypass", lib="fw16:C_V", fp=FP["C0402"])
 
 # ------------------------------------------------------------ support: power
 PY = g(550)
@@ -694,7 +695,7 @@ for i, (ref, ch, where) in enumerate((("Q1", "1", "GPU VRM / core area"), ("Q2",
 # ------------------------------------------------------------ notes
 nx, ny = 10, 12
 note(nx, ny, "FW16 EXPANSION BAY -> MXM 3.x ADAPTER  |  schematic v5 DRAFT  |  generated + ERC-checked with KiCad 10 (kicad-cli)", 2.5, True)
-note(nx, ny + 6, "NOT A MANUFACTURABLE DESIGN. No PCB layout. Every value/pin/footprint marked TBD is an unresolved placeholder (see BOM CSV).", 1.5)
+note(nx, ny + 6, "NOT A MANUFACTURABLE DESIGN. PCB placed but not routed. Every value/pin/footprint marked TBD is an unresolved placeholder (see BOM CSV).", 1.5)
 note(nx, ny + 10, "J1/J2 pins: github.com/FrameworkComputer/ExpansionBay Electrical/README.md ; J3: MXM 3.1 connector tables (ADLINK MXM-AXe, Advantech SKY-MXM-RTX3000).", 1.5)
 note(nx, ny + 14, "Lanes go straight through by name: host PEX_TX -> MXM PEX_TX (MXM names are system-relative; confirmed by MXM 3.1 Table 3.6).", 1.5)
 note(nx, ny + 18, "Series parts: host->card PCIe R20-R35 = 0R; card->host PCIe C10-C25 = 220nF; DP_A lanes+AUX C26-C35 = 100nF DC blocking; HPD direct (R14 pull-down DNP).", 1.5)
