@@ -147,6 +147,18 @@ mk_lib("fw16:Q_PNP", "Q", "MMBT3906", rect(-2.54, 2.54, 2.54, -2.54), [
     pin("B", "1", "passive", -7.62, 0, 0), pin("E", "2", "passive", 2.54, 7.62, 270, 5.08),
     pin("C", "3", "passive", 2.54, -7.62, 90, 5.08)], pn_hide=False)
 
+# D flip-flop with preset/clear (TI SN74LVC1G74 DCU, VSSOP-8: 1 CLK, 2 D, 3 Q#, 4 GND, 5 Q, 6 CLR#, 7 PRE#, 8 VCC;
+# datasheet SCES794G section 5). PRE# low -> Q high; CLR# low -> Q low; both low -> Q high.
+mk_lib("fw16:SN74LVC1G74", "U", "SN74LVC1G74", rect(-7.62, 7.62, 7.62, -12.7), [
+    pin("PRE#", "7", "input", -12.7, 5.08, 0), pin("CLR#", "6", "input", -12.7, 0, 0),
+    pin("D", "2", "input", -12.7, -5.08, 0), pin("CLK", "1", "input", -12.7, -10.16, 0),
+    pin("GND", "4", "power_in", 0, -17.78, 90), pin("Q", "5", "output", 12.7, 5.08, 180),
+    pin("Q#", "3", "output", 12.7, 0, 180), pin("VCC", "8", "power_in", 0, 12.7, 270)])
+# N-channel MOSFET (BSS138, SOT-23: 1 G, 2 S, 3 D)
+mk_lib("fw16:Q_NMOS", "Q", "BSS138", rect(-2.54, 2.54, 2.54, -2.54), [
+    pin("G", "1", "passive", -7.62, 0, 0), pin("S", "2", "passive", 2.54, -7.62, 90, 5.08),
+    pin("D", "3", "passive", 2.54, 7.62, 270, 5.08)], pn_hide=False)
+
 # Fan header: Zhejiang Hefeng AFC58-S04FIA-R1, 0.5 mm FPC, lower contact (repo PCB Reference Design/Datasheets
 # J200_J201). Pin order from the FW_EXPANSION_BAY_PCB drawing sheet 2 table: 1 +12V, 2 FAN0_SPEED, 3 FAN0_PWM,
 # 4 GND. The Cooler Master fan FPC is numbered the other way (FPC 1 = -, 4 = +), so FPC pin n lands on pin 5-n.
@@ -257,7 +269,7 @@ MXM_NUM = {nm: num for num, nm in MXM_PINS.items()}      # only used for names t
 # PWR_EN reaches the card through U6 (1.8 V -> 3.3 V, ANDed with the eFuse PG; MXM 3.1 sec 3.4.1).
 J3_SIDE = {"PWR_EN": "MXM_PWR_EN", "PWR_GOOD": "PWR_GOOD", "PRSNT_R#": "PRSNT_R", "PRSNT_L#": "PRSNT_L",
            "PEX_STD_SW#": "PEX_STD_SW", "PWR_LEVEL": "MXM_PWR_LEVEL",
-           "TH_OVERT#": "PROCHOT_N", "TH_ALERT#": "THRM_INT_N",
+           "TH_OVERT#": "OVERT_CARD_N", "TH_ALERT#": "THRM_INT_N",
            "PNL_PWR_EN": "PNL_PWR_EN", "PNL_BL_EN": "PNL_BL_EN", "PNL_BL_PWM": "PNL_BL_PWM"}
 # MXM SMB_CLK/SMB_DAT stay unconnected: the FW16 mainboard has no SMBus on power pins 52/53 in GPU mode
 # (FW16 7040 interface schematic p.3: UC77 routes them to GC6_FB_EN3V3 / FBVDD_PWRGD).
@@ -317,6 +329,7 @@ FP = {"R0402": "Resistor_SMD:R_0402_1005Metric", "R0603": "Resistor_SMD:R_0603_1
       "TSSOP8": "Package_SO:TSSOP-8_4.4x3mm_P0.65mm", "TAN7343": "Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X",
       "SOT23": "Package_TO_SOT_SMD:SOT-23", "MSOP10": "Package_SO:MSOP-10_3x3mm_P0.5mm",
       "SOT23_5": "Package_TO_SOT_SMD:SOT-23-5",
+      "VSSOP8": "Package_SO:VSSOP-8_2.3x2mm_P0.5mm", "SOD323": "Diode_SMD:D_SOD-323",
       "SIG": "fw16_mxm:FW16_FXBeam_Signal", "PWR": "fw16_mxm:FW16_FXBeam_Power",
       "MXM": "fw16_mxm:MXM3_AS0B826-S55B-7H",
       "RGE": "fw16_mxm:TI_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP",
@@ -507,7 +520,7 @@ vres("R2", "330k 1%", 80, ("lbl", "BOARD_ID1"), ("pwr", "GND"), "ID1: see R1")
 vres("R3", "4.7k", 180, ("pwr", "+3V3"), ("lbl", "EXP_SDA"), "I2C pull-up")
 vres("R4", "4.7k", 195, ("pwr", "+3V3"), ("lbl", "EXP_SCL"), "I2C pull-up")
 vres("R5", "10k", 215, ("pwr", "+3V3"), ("lbl", "CLKREQ_N"), "CLKREQ# pull-up")
-vres("R8", "10k", 230, ("pwr", "+3V3"), ("lbl", "PROCHOT_N"), "PROCHOT# pull-up")
+vres("R8", "10k", 230, ("pwr", "+3V3"), ("lbl", "PROCHOT_N"), "Host-side TH_OVERT# (PROCHOT#) pull-up; the card side has its own, R43")
 vres("R6", "10k", 245, ("pwr", "+3V3"), ("lbl", "PRSNT_R"), "MXM PRSNT_R pull-up")
 vres("R7", "10k", 260, ("pwr", "+3V3"), ("lbl", "PRSNT_L"), "MXM PRSNT_L pull-up")
 # Power pins 52/53 (JFXB1 F3/G3, EC GPU_1F3_MUX1 / GPU_1G3_MUX2) go through mainboard switch UC77
@@ -613,9 +626,34 @@ pu6 = place("fw16:SN74LV1T08", "U6", "SN74LV1T08DBVR", U6X, EY, ref_at=(5.08, -6
             note="TI SN74LV1T08DBVR single-supply AND / level shifter at VCC 3.3 V: VIH max 1.37 V, so the 1.8 V host PWR_EN reads high; inputs tolerate up to 7 V abs max with VCC off. Y = PWR_EN AND eFuse PG -> MXM PWR_EN (3.3 V push-pull)")[0]
 to_label(pu6["1"], "L", "PWR_EN"); to_label(pu6["2"], "L", "EFUSE_PG"); to_power(pu6["3"], "D", "GND")
 to_label(pu6["4"], "R", "MXM_PWR_EN"); to_power(pu6["5"], "U", "+3V3")
-vres("R40", "10k", U6X - 40, ("pwr", "+3V3"), ("lbl", "EFUSE_PG"), "eFuse PG pull-up (PG is open drain, high once PWR_SRC is in range)", y=EY)
+vres("R40", "150k", U6X - 40, ("pwr", "+3V3"), ("lbl", "EFUSE_PG"), "eFuse PG pull-up. High value on purpose: with the eFuse disabled (EN < VSD) PG only holds 0.786 V max at 26 uA (SLVSEI3D 6.5), so a 10k pull-up could leave U6 input B high; 150k gives 17-22 uA, under U6 VIL 0.8 V", y=EY)
 vres("C48", "100nF", U6X + 35, ("pwr", "+3V3"), ("pwr", "GND"), "U6 VCC bypass", y=EY, lib="fw16:C_V", fp=FP["C0402"])
 vres("R42", "0R DNP", U6X + 55, ("lbl", "EB_PIN52"), ("lbl", "MXM_PEX_RST"), "DNP: alternative PEX_RST# source = power pin 52 (EXT_SSD1_RST# from the EC in SSD-mode descriptors). For the x8 case where the BIOS drops PEX_RST# after POST (forum t/74018 posts 201-203). Remove R41 when fitting; SSD mode reroutes DP_A AUX (route A only)", y=EY)
+
+# Overheat shutdown: the published EC code has no TH_OVERT# handler, and MXM needs power off within 500 ms.
+# Card TH_OVERT# low -> U7 presets -> Q3 pulls the eFuse's EN low -> PWR_SRC off, PG low, U6 drops the card's
+# PWR_EN. U7 holds that state until VSYS goes away (laptop shut down), so the card can't cycle on and off.
+# The host may also drive its TH_OVERT#/PROCHOT# pin low (ExpansionBay README, signal pin 65), so D2 passes the
+# card's signal to the host but not the host's to U7. U7's CLK is tied low, so slow PRE#/CLR# edges are harmless.
+OTX = 455
+note(OTX - 5, EY - 24, "OVERHEAT SHUTDOWN: card TH_OVERT# low -> eFuse off, latched until VSYS is removed (laptop shut down)", 1.5, True)
+CK = dict(y=EY, lib="fw16:C_V", fp=FP["C0402"])
+vres("R43", "10k", OTX, ("pwr", "+3V3"), ("lbl", "OVERT_CARD_N"), "Card-side TH_OVERT# pull-up (open drain on the card)", y=EY)
+vres("D2", "BAT54WS", OTX + 20, ("lbl", "OVERT_CARD_N"), ("lbl", "PROCHOT_N"), "Schottky, SOD-323, cathode (pad 1) to the card: card low pulls the host pin low; host low does not reach the card or U7", y=EY, lib="fw16:TVS_V", fp=FP["SOD323"])
+vres("R44", "10k", OTX + 40, ("lbl", "OVERT_CARD_N"), ("lbl", "OT_SET_N"), "Glitch filter with C49, 0.1 ms", y=EY)
+vres("C49", "10nF", OTX + 60, ("lbl", "OT_SET_N"), ("pwr", "GND"), "Glitch filter with R44", **CK)
+vres("R45", "44.2k 1%", OTX + 80, ("pwr", "VSYS"), ("lbl", "OT_VSYS"), "VSYS sense for U7 CLR#: latch armed above 10.8 V (VIH 2.0 V), reset below 4.3 V (VIL 0.8 V); 3.7 V at 20 V, 6.0 V at D1's 32.4 V clamp (abs max 6.5 V). Also bleeds C1, ~4 s from 20 V", y=EY)
+vres("R46", "10k 1%", OTX + 95, ("lbl", "OT_VSYS"), ("pwr", "GND"), "VSYS sense bottom (see R45)", y=EY)
+vres("C50", "100nF", OTX + 110, ("lbl", "OT_VSYS"), ("pwr", "GND"), "VSYS sense filter, 0.8 ms", **CK)
+pu7 = place("fw16:SN74LVC1G74", "U7", "SN74LVC1G74DCUR", OTX + 145, EY, ref_at=(5.08, -10.16), val_at=(5.08, -12.7), fp=FP["VSSOP8"],
+            note="TI SN74LVC1G74DCUR flip-flop used as the overheat latch: PRE# = card TH_OVERT#, CLR# = VSYS present; CLK and D tied low. Q high = shut down")[0]
+to_label(pu7["7"], "L", "OT_SET_N"); to_label(pu7["6"], "L", "OT_VSYS"); to_power(pu7["2"], "L", "GND"); to_power(pu7["1"], "L", "GND")
+to_power(pu7["4"], "D", "GND"); to_power(pu7["8"], "U", "+3V3"); to_label(pu7["5"], "R", "OT_LATCH"); to_nc(pu7["3"])
+vres("C51", "100nF", OTX + 185, ("pwr", "+3V3"), ("pwr", "GND"), "U7 VCC bypass", **CK)
+vres("R47", "100k", OTX + 200, ("lbl", "OT_LATCH"), ("pwr", "GND"), "Q3 gate pull-down", y=EY)
+pq3 = place("fw16:Q_NMOS", "Q3", "BSS138", OTX + 230, EY, ref_at=(5.08, -1.27), val_at=(5.08, 1.27), fp=FP["SOT23"],
+            note="Pulls the eFuse EN/UVLO low when U7 has latched. Leave unfitted to disable the overheat shutdown")[0]
+to_label(pq3["1"], "L", "OT_LATCH"); to_label(pq3["3"], "U", "EF_EN"); to_power(pq3["2"], "D", "GND")
 
 pc4 = place("fw16:C_V", "C4", "47u 35V T521X476M035ATE070", 300, PY, fp=FP["TAN7343"], note="PWR_SRC bulk: KEMET T521X476M035ATE070 47 uF 35 V polymer tantalum, EIA 7343-43 (X case), 4.0 mm tall; front-left strip, the nearest free board to J3")[0]
 to_power(pc4["1"], "U", "PWR_SRC"); to_power(pc4["2"], "D", "GND"); to_flag(pc4["1"], "L")
@@ -655,7 +693,7 @@ for i, (ref, ch, where) in enumerate((("Q1", "1", "GPU VRM / core area"), ("Q2",
 
 # ------------------------------------------------------------ notes
 nx, ny = 10, 12
-note(nx, ny, "FW16 EXPANSION BAY -> MXM 3.x ADAPTER  |  schematic v4 DRAFT  |  generated + ERC-checked with KiCad 10 (kicad-cli)", 2.5, True)
+note(nx, ny, "FW16 EXPANSION BAY -> MXM 3.x ADAPTER  |  schematic v5 DRAFT  |  generated + ERC-checked with KiCad 10 (kicad-cli)", 2.5, True)
 note(nx, ny + 6, "NOT A MANUFACTURABLE DESIGN. No PCB layout. Every value/pin/footprint marked TBD is an unresolved placeholder (see BOM CSV).", 1.5)
 note(nx, ny + 10, "J1/J2 pins: github.com/FrameworkComputer/ExpansionBay Electrical/README.md ; J3: MXM 3.1 connector tables (ADLINK MXM-AXe, Advantech SKY-MXM-RTX3000).", 1.5)
 note(nx, ny + 14, "Lanes go straight through by name: host PEX_TX -> MXM PEX_TX (MXM names are system-relative; confirmed by MXM 3.1 Table 3.6).", 1.5)
@@ -668,8 +706,8 @@ out = f"""(kicad_sch (version 20230121) (generator fw16_mxm_gen)
   (paper "A0")
   (title_block
     (title "Framework 16 Expansion Bay to MXM 3.x Adapter")
-    (date "2026-11-08")
-    (rev "v4-DRAFT")
+    (date "2026-12-29")
+    (rev "v5-DRAFT")
     (comment 1 "ERC + netlist checked with KiCad 10 kicad-cli. Not validated electrically. TBD = unresolved.")
   )
   (lib_symbols

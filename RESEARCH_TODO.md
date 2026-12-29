@@ -62,7 +62,7 @@ printing".
 - Add test points for the EEPROM (SDA, SCL, 3V3, GND) so it can be programmed on the board.
 - Add a test point on power pin 53 (FBVDD_PWRGD).
 - Keep R20-R35 as 0402 pads (0R now) in case host-side caps are ever needed.
-- Current draft (draft-4) DRC, apart from the 359 unrouted connections: J1/J2 overlap (expected, shared
+- Current draft (draft-5) DRC, apart from the 383 unrouted connections: J1/J2 overlap (expected, shared
   origin), with their locating holes inside each other's courtyards; reference text of J1/J2, H2 and H4;
   J4's courtyard overlaps J3's by ~0.9 x 1.2 mm (bodies ~0.5 mm apart; J4 stays at the stock position for
   the fan cable).
@@ -71,16 +71,11 @@ printing".
 The EC does not use the adapter's sensor for fan speed (`README.md`, "How the FW16 EC handles the bay").
 The EEPROM keeps the fans at 1500 rpm or more, which is not enough for a 100 W card. Needed: a small
 program on the laptop that raises the fans with the card's temperature, or a supported way from Framework
-(question 8.2).
-
-### 6. Overheat shutdown (decision)
-The published EC code does nothing with TH_OVERT#. Proposal: let TH_OVERT# switch the eFuse U1 off on the
-adapter itself (pull its EN/UVLO net EF_EN low) and hold it off until the laptop powers the module down.
-Not in the schematic yet.
+(question 7.2).
 
 ## On the first build
 
-### 7. Bring-up checks
+### 6. Bring-up checks
 - Board ID: R1/R2 330k should read as BOARD_VERSION_12. Measure the voltage across R1 with the laptop
   on and check what the EC detected with `framework_tool`; swap R1/R2 if needed. (A wrong ID is
   harmless: the EC just never powers the module.) The forum's original poster's boards always passed with
@@ -89,53 +84,57 @@ Not in the schematic yet.
   If the card drops off the bus, remove R41 and fit R42 (PEX_RST# from power pin 52, EC's EXT_SSD1_RST#,
   SSD-mode descriptors only; costs DP_A AUX). Whether SSD mode can still run the card at x8 is unknown.
 - EEPROM: flash it, then check with `framework_tool` that the EC accepts it and that both fans run.
-- Pull TH_OVERT# low and check that the card's power goes off within 500 ms.
+- Before fitting the card, check that PWR_SRC comes up. Then check that the card doesn't hold TH_OVERT# low
+  before its main power is on; if it does, the overheat latch keeps it off (remove Q3 to test).
+- Pull TH_OVERT# low (J3 pin 20): PWR_SRC and the card's PWR_EN must go off within 500 ms and stay off, then
+  come back after a full laptop shutdown. Pulling the host's side low (J1 pin 65) must not trip it.
 - PWR_LEVEL: measure how much power the card drops to on battery (MXM requires at least 20 %).
 - Dump the VBIOS (U5 on the card's back is probably its flash) and read its display-connector table,
   for route B below.
 
 ## Questions still to send
 
-### 8. Framework
+### 7. Framework
 1. What does ALL_GPWRGD gate on the APU side, and does Framework's AMD module tie FBVDD_PWRGD (pin 53)
    to its power-good?
 2. Is there a supported way for a third-party module's temperature sensor to drive the bay fans?
 3. Does the BIOS use the EC's GPU_PRESENT flag (set only for vendor GPU_AMD_R23M) to decide whether to
    offer the internal-panel eDP mux? What does a third-party module need to use it?
 4. What link rate and features does the internal panel need on DP_A (lanes, HBR2/HBR3, PSR)?
-5. What happens when a module pulls GPU_TH_OVERT# (signal pin 65) low? The published EC code has no handler.
+5. What does the laptop do when a module pulls GPU_TH_OVERT# (signal pin 65) low, and when does it pull it
+   low itself? The published EC code has no handler.
 6. What voltage and resistor value are the ID0/ID1 pull-ups? (On EC sheet 58, not in the published PDF.
    3.3 V through 100k into 330k would give 2.53 V, above the 2040-2197 mV window, so one of the two
    differs.)
 
-### 9. X-Vision
+### 8. X-Vision
 1. With PWR_LEVEL pulled low, what power does the card drop to?
 2. Which MXM DP ports (A-F) are live, and could a VBIOS with eDP on DP_A be made? (They said
    2026-11-04: "currently only DP is available"; eDP uncertain.)
 
 ## Displays
 
-### 10. Internal panel
+### 9. Internal panel
 - Route A (baseline, no firmware changes): the eDP mux stays on the APU; the iGPU drives the panel and
   the card renders over PCIe (Windows hybrid graphics / Linux PRIME). Needs only AMD's driver to install
   on the card.
 - Route B (card drives the panel through the mux): needs all of
   - the EC to report the module present: EEPROM vendor byte GPU_AMD_R23M (makes the laptop treat it as
     Framework's RX 7700S; untested side effects) or a custom EC build;
-  - the BIOS / AMD driver to accept the switch for this card (question 8.3);
+  - the BIOS / AMD driver to accept the switch for this card (question 7.3);
   - the card's VBIOS to define DP_A as eDP. The FW16 BIOS has no MXM System Information Structure, so
     the card uses its VBIOS defaults (MXM 3.1 sec 3.4.6). Unlikely with the stock VBIOS; a plain-DP
     source may light some eDP panels, without panel power sequencing, backlight or PSR.
 - The schematic supports both: DP_A, HPD and PNL_* go to J3, and the descriptor sets GPU_PCIE_MUX_SEL LOW.
 
-### 11. External displays (later revision)
+### 10. External displays (later revision)
 - Through the laptop's USB-C ports: driven by the iGPU, as in route A. Works with no extra hardware.
 - From the card directly: a connector fed from a second MXM DP port (DP_B). The shell's rear opening is
   a USB-C cutout (8.6 x 3.25 mm, centred, 2.4-5.65 mm above the board's underside), so the no-cutting
   option is USB-C DP alt mode: PD controller, lane/orientation mux, VBUS/VCONN and SBU/AUX. VBUS comes
   out of the 5V_ALW budget (2.5 A), which the card may already use in full. A top-mount receptacle on
   the 1.2 mm board would sit ~1.2 mm low. Not in the schematic; needs the live DP port first
-  (question 9.2).
+  (question 8.2).
 
 ## Reference: facts the open items rely on
 

@@ -1,4 +1,4 @@
-ERC report (2026-12-29T16:56:52, Encoding UTF8)
+ERC report (2026-12-29T17:27:01, Encoding UTF8)
 Report includes: Errors, Warnings
 
 ***** Sheet /
@@ -361,13 +361,13 @@ Report includes: Errors, Warnings
     @(297.18 mm, 130.81 mm): Symbol #PWR022 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(299.72 mm, 543.56 mm): Symbol #PWR114 [PWR_SRC]
+    @(299.72 mm, 543.56 mm): Symbol #PWR127 [PWR_SRC]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(299.72 mm, 549.91 mm): Symbol C4 [C_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(299.72 mm, 556.26 mm): Symbol #PWR115 [GND]
+    @(299.72 mm, 556.26 mm): Symbol #PWR128 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(304.80 mm, 469.90 mm): Symbol R14 [R_V]
@@ -403,13 +403,13 @@ Report includes: Errors, Warnings
     @(345.44 mm, 530.86 mm): Symbol #PWR037 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(345.44 mm, 543.56 mm): Symbol #PWR116 [+5V]
+    @(345.44 mm, 543.56 mm): Symbol #PWR129 [+5V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(345.44 mm, 549.91 mm): Symbol C2 [C_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(345.44 mm, 556.26 mm): Symbol #PWR117 [GND]
+    @(345.44 mm, 556.26 mm): Symbol #PWR130 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
     @(345.44 mm, 607.06 mm): Symbol #PWR110 [+3V3]
@@ -448,13 +448,13 @@ Report includes: Errors, Warnings
     @(384.81 mm, 546.10 mm): Symbol #FLG005 [PWR_FLAG]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(389.89 mm, 543.56 mm): Symbol #PWR118 [+3V3]
+    @(389.89 mm, 543.56 mm): Symbol #PWR131 [+3V3]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(389.89 mm, 549.91 mm): Symbol C3 [C_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(389.89 mm, 556.26 mm): Symbol #PWR119 [GND]
+    @(389.89 mm, 556.26 mm): Symbol #PWR132 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(400.05 mm, 619.76 mm): Symbol R42 [R_V]
@@ -502,19 +502,28 @@ Report includes: Errors, Warnings
     @(434.34 mm, 242.57 mm): Symbol #PWR085 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(444.50 mm, 502.92 mm): Symbol #PWR124 [+3V3]
+    @(444.50 mm, 502.92 mm): Symbol #PWR137 [+3V3]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(444.50 mm, 509.27 mm): Symbol C45 [C_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(444.50 mm, 515.62 mm): Symbol #PWR125 [GND]
+    @(444.50 mm, 515.62 mm): Symbol #PWR138 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(452.12 mm, 469.90 mm): Symbol #PWR122 [+3V3]
+    @(452.12 mm, 469.90 mm): Symbol #PWR135 [+3V3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(454.66 mm, 613.41 mm): Symbol #PWR114 [+3V3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(454.66 mm, 619.76 mm): Symbol R43 [R_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(469.90 mm, 469.90 mm): Symbol U4 [F75303]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(474.98 mm, 619.76 mm): Symbol D2 [TVS_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(480.06 mm, 80.01 mm): Symbol J2 [J2_FW16_ExpBay_Power]
@@ -631,13 +640,40 @@ Report includes: Errors, Warnings
     @(485.14 mm, 262.89 mm): Symbol #PWR093 [+3V3]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(487.68 mm, 490.22 mm): Symbol #PWR123 [GND]
+    @(487.68 mm, 490.22 mm): Symbol #PWR136 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(495.30 mm, 619.76 mm): Symbol R44 [R_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(515.62 mm, 619.76 mm): Symbol C49 [C_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(515.62 mm, 626.11 mm): Symbol #PWR115 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(534.67 mm, 613.41 mm): Symbol #PWR116 [VSYS]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(534.67 mm, 619.76 mm): Symbol R45 [R_V]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(544.83 mm, 469.90 mm): Symbol Q1 [Q_PNP]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
+    @(549.91 mm, 619.76 mm): Symbol R46 [R_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(549.91 mm, 626.11 mm): Symbol #PWR117 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
     @(560.07 mm, 509.27 mm): Symbol C46 [C_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(565.15 mm, 619.76 mm): Symbol C50 [C_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(565.15 mm, 626.11 mm): Symbol #PWR118 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(570.23 mm, 80.01 mm): Symbol J4 [FAN_4P]
@@ -646,18 +682,54 @@ Report includes: Errors, Warnings
     @(570.23 mm, 115.57 mm): Symbol J5 [FAN_4P]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(577.85 mm, 95.25 mm): Symbol #PWR120 [GND]
+    @(577.85 mm, 95.25 mm): Symbol #PWR133 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
     ; warning
-    @(577.85 mm, 130.81 mm): Symbol #PWR121 [GND]
+    @(577.85 mm, 130.81 mm): Symbol #PWR134 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(584.20 mm, 624.84 mm): Symbol #PWR119 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(584.20 mm, 629.92 mm): Symbol #PWR120 [GND]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(585.47 mm, 469.90 mm): Symbol Q2 [Q_PNP]
 [lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
     ; warning
     @(599.44 mm, 509.27 mm): Symbol C47 [C_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(599.44 mm, 604.52 mm): Symbol #PWR122 [+3V3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(599.44 mm, 619.76 mm): Symbol U7 [SN74LVC1G74]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(599.44 mm, 640.08 mm): Symbol #PWR121 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(640.08 mm, 613.41 mm): Symbol #PWR123 [+3V3]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(640.08 mm, 619.76 mm): Symbol C51 [C_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(640.08 mm, 626.11 mm): Symbol #PWR124 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(655.32 mm, 619.76 mm): Symbol R47 [R_V]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(655.32 mm, 626.11 mm): Symbol #PWR125 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'fw16'
+    ; warning
+    @(684.53 mm, 619.76 mm): Symbol Q3 [Q_NMOS]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'pwr'
+    ; warning
+    @(687.07 mm, 629.92 mm): Symbol #PWR126 [GND]
 
- ** ERC messages: 218  Errors 0  Warnings 218
+ ** ERC messages: 242  Errors 0  Warnings 242
 
  ** Ignored checks:
     - Global label only appears once in the schematic

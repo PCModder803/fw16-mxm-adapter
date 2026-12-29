@@ -1,4 +1,4 @@
-# FW16 Expansion Bay -> MXM adapter : schematic v4 (full mock-up, with placeholders)
+# FW16 Expansion Bay -> MXM adapter : schematic v5 (full mock-up, with placeholders)
 
 Open `fw16_mxm_adapter.kicad_pro` in KiCad (built and checked with KiCad 10). The project
 footprint library `fw16_mxm.pretty` is registered through `fp-lib-table`.
@@ -19,14 +19,15 @@ The community board this started from is on the Framework forum (t/74018).
 | Signal interposer | J1, 74 pins | FrameworkComputer/ExpansionBay Electrical/README.md |
 | Power interposer | J2, 74 pins | same |
 | MXM 3.0 socket | J3, 278 pins (Foxconn AS0B826-S55B-7H) | MXM 3.1 r1.0 Table 3.2/3.3 (all 278 pins checked); ADLINK MXM-AXe + Advantech SKY-MXM-RTX3000 manuals |
-| MXM system-board parts | U6 SN74LV1T08 (card PWR_EN = 1.8 V host PWR_EN AND eFuse PG, at 3.3 V; R19 100k pull-down, R40 PG pull-up, C48); R36 PEX_STD_SW# 7.15k pull-down; R37 PWR_GOOD and R38 TH_ALERT# 10k pull-ups | MXM 3.1 sec 3.4.1, Tables 3.6, 3.11, 3.30 |
+| MXM system-board parts | U6 SN74LV1T08 (card PWR_EN = 1.8 V host PWR_EN AND eFuse PG, at 3.3 V; R19 100k pull-down, R40 150k PG pull-up, C48); R36 PEX_STD_SW# 7.15k pull-down; R37 PWR_GOOD and R38 TH_ALERT# 10k pull-ups | MXM 3.1 sec 3.4.1, Tables 3.6, 3.11, 3.30 |
 | PCIe x8 | R20-R35 0R (host->card), C10-C25 220 nF (card->host) | community board + a-little-wifi frmw-16-MXM-E-port |
 | DisplayPort A (internal panel) | C26-C35 100 nF DC blocking; HPD direct, R14 DNP | Advantech manual: DC blocking + HPD conditioning on the system board |
 | Card power | D1 SMBJ20A; U1 TPS25982 eFuse: ILIM 147R = 9.9 A, UVLO 6.5 V (442k/100k), IMON 1.33k, dVdT 4.7 nF (~1 V/ms), retry 2.2 nF (~100 ms, 4 retries then latch-off); C1/C4 KEMET T521X476M035ATE070 (47 uF 35 V polymer tantalum, 4.0 mm tall) | TI datasheet SLVSEI3D equations; SMBJ20A / T521X476M035ATE070 distributor data |
 | 5 V / 3.3 V | host 5V_ALW (2.5 A) / 3V3_ALW (2.0 A), C2/C3 bulk | ExpansionBay README |
 | Power control | host PWR_EN (1.8 V APU GPIO) -> U6 -> MXM PWR_EN; MXM PWR_GOOD -> host PWR_GOOD and pin 53 | MXM 3.1 sec 3.4.1; 1.8 V level from Framework forum t/74018 post 233; U6 per TI SCLS739F |
 | PEX_RST# source | R41 0R (fitted): host PEX_RST#. R42 0R DNP: power pin 52 (EC's EXT_SSD1_RST# in SSD-mode descriptors). Fit one only | Fallback for the BIOS dropping PEX_RST# with x8 descriptors (forum t/74018 posts 201-203) |
-| Thermal / panel | TH_OVERT#, TH_ALERT#, PNL_* straight J1 <-> J3 | community board, a-little-wifi |
+| Thermal / panel | TH_ALERT#, PNL_* straight J1 <-> J3; TH_OVERT# J3 -> J1 through D2 (BAT54WS) | community board, a-little-wifi |
+| Overheat shutdown | U7 SN74LVC1G74 latch + Q3 BSS138 pull the eFuse's EN low when the card asserts TH_OVERT#; R43/R44/C49 pull-up and filter, R45/R46/C50 VSYS sense, R47, C51 | TI SCES794G, SLVSEI3D; MXM 3.1 (power off within 500 ms) |
 | Module EEPROM | U3 BR24G32 (32 Kbit) at 0x50 on I2C_*_ALW | FW EC gpu_configuration.c reads 0x50 with 16-bit offsets |
 | Module ID | R1/R2 330k on ID0/ID1 -> BOARD_VERSION_12 on both = "dual interposer device" | FW EC gpu.c + adc.c thresholds; forum t/74018 original poster: 330k always passed detection |
 | Power pins 52/53 | R13 0R: PWR_GOOD -> pin 53 (FBVDD_PWRGD in GPU mode); pin 52 (GC6_FB_EN3V3) NC; MXM SMB_CLK/DAT NC | FW16 7040 mainboard interface schematic p.3 (UC77 / UC78) |
@@ -58,7 +59,7 @@ The community board this started from is on the Framework forum (t/74018).
   - The 2.7 mm interposer screw holes are 16.65 mm apart, matching Framework's FW_EXPANSION_BAY_PCB_0807
     drawing (`reference/framework_pcb_ref/`). Each has a 4.8 mm
     solder ring on the underside for the ES00000NY00 insert (4.0 mm flange).
-- Every symbol pin has a matching footprint pad (checked from the netlist); all 88 parts have footprints.
+- Every symbol pin has a matching footprint pad (checked from the netlist); all 99 parts have footprints.
 
 ## How the FW16 EC handles the bay (from FrameworkComputer/EmbeddedController, lotus sources)
 - The EC reads ID0/ID1 on its ADC. BOARD_VERSION_12 on both is "dual interposer device". The bay only
@@ -79,8 +80,7 @@ The community board this started from is on the Framework forum (t/74018).
   fwk-sunflower-dahlia-2026-09-30). The descriptor therefore keeps the fans running at 1500 rpm or more;
   under load, software on the laptop must raise them (`framework_tool --fansetduty`).
 - **Nothing in the published EC code acts on TH_OVERT#.** It is named as a pin that "cannot be controlled
-  directly", with no handler, so the bay may stay powered when the card signals an overheat. MXM needs
-  power off within 500 ms. See `RESEARCH_TODO.md` item 6.
+  directly", with no handler. So the adapter does the shutdown itself; see "Overheat shutdown" below.
 - The EC sets `GPU_PRESENT`, which the internal-panel eDP mux path uses, only for vendor `GPU_AMD_R23M`.
   Driving the laptop's own screen from the MXM card may need firmware changes.
 - Power pins 52/53 are `GPU_1F3_MUX1` / `GPU_1G3_MUX2` in the EC ("cannot be controlled directly"):
@@ -98,6 +98,19 @@ for byte. The adapter's file has not been tried on hardware. Program it into U3 
   card and fans without power; or
 - with `framework_tool --flash-gpu-descriptor-file adapter_eeprom.bin` in the laptop. Whether that works on
   a blank module is untested.
+
+## Overheat shutdown
+When the card pulls TH_OVERT# low for more than ~0.1 ms, U7 latches and Q3 switches the eFuse off. That
+removes the card's main power, and the eFuse's power-good then drops the card's PWR_EN. The card's 5 V and
+3.3 V come straight from the laptop and stay on.
+- To reset it, shut the laptop down fully for about 10 seconds. The latch clears when VSYS is gone (below
+  4.3 V); a restart or sleep may not remove VSYS.
+- The laptop can also pull its side of the pin low to ask for less power (Framework's pin table). D2 keeps
+  that from reaching the latch.
+- If a card holds TH_OVERT# low before its main power is up, it would never start. Leave Q3 unfitted to
+  disable the shutdown.
+- R40 is 150k, not 10k: a disabled TPS25982 holds PG low only weakly (0.786 V at 26 uA), and U6 needs less
+  than 0.8 V to see it as low.
 
 ## Placeholders still in the design (TBD)
 - U4 F75303M ALERT#/THERM# are open-drain and left unconnected; they need pull-ups only if something
@@ -162,8 +175,8 @@ changes, the fit check and what to check first (the laptop's clearance behind th
 The frame files are CC BY 4.0, credited to Framework Computer (`mechanical/README.md`).
 
 ## Still to do
-`RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the cooler, the overheat
-shutdown, PCB layout, bring-up checks and the questions still to send.
+`RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the cooler, fan
+speed under load, PCB layout, bring-up checks and the questions still to send.
 
 `generate_schematic.py` regenerates the schematic (python3 generate_schematic.py out.kicad_sch);
 edit it, or have Claude Code edit it, instead of hand-editing the .kicad_sch.
