@@ -91,13 +91,14 @@ def solids(s):
     while ex.More(): out.append(ex.Current()); ex.Next()
     return out
 
-def load_part(path, name):
+def load_parts(path, names):
+    """The named parts, in the assembly's world position (each must occur exactly once)."""
     doc = TDocStd_Document(TCollection_ExtendedString("doc"))
     r = STEPCAFControl_Reader(); r.SetNameMode(True)
     if r.ReadFile(path) != 1: raise SystemExit(f"cannot read {path}")
     r.Transfer(doc)
     st = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
-    found = []
+    found = {n: [] for n in names}
     def label_name(lab):
         a = TDataStd_Name()
         return a.Get().ToExtString() if lab.FindAttribute(TDataStd_Name.GetID_s(), a) else ""
@@ -105,14 +106,16 @@ def load_part(path, name):
         ref = TDF_Label()
         if st.IsReference_s(lab) and st.GetReferredShape_s(lab, ref):
             walk(ref, loc.Multiplied(st.GetLocation_s(lab))); return
-        if label_name(lab) == name: found.append(st.GetShape_s(lab).Moved(loc))
+        if label_name(lab) in found: found[label_name(lab)].append(st.GetShape_s(lab).Moved(loc))
         if st.IsAssembly_s(lab):
             kids = Sequence_TDF_Label(); st.GetComponents_s(lab, kids)
             for i in range(1, kids.Length() + 1): walk(kids.Value(i), loc)
     roots = Sequence_TDF_Label(); st.GetFreeShapes(roots)
     for i in range(1, roots.Length() + 1): walk(roots.Value(i), TopLoc_Location())
-    if len(found) != 1: raise SystemExit(f"expected one {name}, found {len(found)}")
-    return found[0]
+    for n, s in found.items():
+        if len(s) != 1: raise SystemExit(f"expected one {n}, found {len(s)}")
+    return [found[n][0] for n in names]
+def load_part(path, name): return load_parts(path, [name])[0]
 
 # ------------------------------------------------------------------ the edits
 def stretch(frame, v_at, d):
@@ -170,10 +173,10 @@ def keepouts():
         ("MXM card and the space above it", box(L.CARD[0], L.CARD[1], top, L.CARD[2], L.CARD[3], 16.5)),
     ]
 
-def check(frame):
+def check(part, tools=None):
     bad = 0
-    for label, tool in keepouts():
-        hits = [s for s in solids(common(frame, tool)) if volume(s) > 0.01]
+    for label, tool in tools or keepouts():
+        hits = [s for s in solids(common(part, tool)) if volume(s) > 0.01]
         print(f"  {label}: {'clear' if not hits else f'{len(hits)} overlaps'}")
         for s in hits:
             (a, b), (c, d), (e, f) = bbox(s)
@@ -181,10 +184,10 @@ def check(frame):
         bad += len(hits)
     return bad
 
-def write(shape, stem):
+def write(shape, stem, product):
     os.makedirs(OUT_DIR, exist_ok=True)
     Interface_Static.SetCVal_s("write.step.schema", "AP214IS")
-    Interface_Static.SetCVal_s("write.step.product.name", "printed_bottom_frame_mockup")
+    Interface_Static.SetCVal_s("write.step.product.name", product)
     w = STEPControl_Writer(); w.Transfer(shape, STEPControl_AsIs); w.Write(os.path.join(OUT_DIR, stem + ".step"))
     BRepMesh_IncrementalMesh(shape, 0.05, False, 0.3, True)
     sw = StlAPI_Writer(); sw.ASCIIMode = False
@@ -201,7 +204,7 @@ def main():
     (a, b), (c, d), (e, f) = bbox(frame)
     print(f"frame: {len(solids(frame))} solid(s), {volume(frame) / 1000:.1f} cm3, "
           f"u {a:.1f}..{b:.1f}, v {c:.1f}..{d:.1f}, h {e:.1f}..{f:.1f}")
-    write(frame, "printed_frame_mockup")
+    write(frame, "printed_frame_mockup", "printed_bottom_frame_mockup")
     print("wrote", os.path.join(OUT_DIR, "printed_frame_mockup.step"), "and .stl")
     return 1 if bad else 0
 

@@ -56,7 +56,7 @@ Framework's model splits the shell into these parts. Only the first is replaced.
 |---|---|---|
 | IFGP6_DIS_FRAME_BTM | Plastic bottom frame, 356.6 x 100.3 x 24.1 mm. Spans the whole width of the laptop; holds the board, the fans and the other parts | **Printed, modified copy** (104.0 mm deep) |
 | IFGP6_DIS_FRAME_BTM_R | A second part under the front of the frame (v -56.2 forward) | Reuse; in front of the lengthened part |
-| IFGP6_DIS_FRAME_TOP_A | Top piece over the whole rear strip (v -91.2..-58.2, full width), screwed to the two cover-screw bosses | Replaced by a printed cover, 3.7 mm deeper, using the new boss positions (not drawn yet) |
+| IFGP6_DIS_FRAME_TOP_A | Top piece over the whole rear strip (v -91.2..-58.2, full width), screwed to the two cover-screw bosses | Replaced by a printed cover, 3.7 mm deeper, using the new boss positions (`generate_cover.py`; see "The printed top cover") |
 | IFGP6_MXM_BOX_AL | 1 mm aluminium floor plate under the front half of the board (v -51.6..4.3) | Reuse; its screw points are unchanged |
 | IFGP6_DIS_SUPP_FRAME_L / _R | End supports in the rear corners (v -89.3..-55.9) | Reuse; their fixings are in front of the stretch and unchanged, but they now stop 3.7 mm short of the rear wall. Print longer copies if they need to bear on it |
 | Fans, heatsink, meshes | The 7700S cooling | Cooler still open; the fan mounts are unchanged |
@@ -100,22 +100,43 @@ Fit check, run by the script (`generate_frame.py` exits non-zero if any fail):
 | MXM socket ear pads | rear wall | clear |
 | Card and the space above it (to h 16.5) | right boss, rear ribs, rear pin | clear |
 
+## The printed top cover
+
+`generate_cover.py` changes the stock cover the same way `generate_frame.py` changes the frame. The cover
+only spans the rear strip; in front of v -69.3 the ceiling over the card is the laptop itself.
+
+| Item | Stock cover | Mockup |
+|---|---|---|
+| Rear edge | v -90.7 | 3.7 mm further back, on the longer frame |
+| Roof between the hinge cutouts (u -122.3..107.8) | inside h 10.3-10.8, top 11.6 | inside flat at h 15.3, top 16.7 (level with the stock end wings) |
+| Front wall (v -70.8..-69.3) | down to h 9.2, into the card | open from u -62.5 to 51.5; a lip stays at h 14.6, as low as the stock tabs |
+| Screw ears | (-61.8, -65.6) and (50.0, -65.6) | (-66.0, -65.6) and (55.0, -65.6) |
+| Clips, tabs, hinge cutouts, end wings | | as stock (the rear clips move back with the frame) |
+
+Checked as solids: clear of the printed frame, both support frames, the lower frame part, the floor plate,
+the board, the socket and its ear pads, and the card up to its tallest parts (h 10.3). The flat part of the
+ceiling runs from v -90.9 to -72.2. Behind it the strip with the rear clips stays at stock height (inside
+h 9.7-10.8), and in front of it the lip and tabs hang to h 14.6.
+
+Two of the four small plates on the stock front wall (IFGP6_MXM_TOP_PLATE_SIDE, at u -39.8 and 25.2) have
+no wall to sit on any more. What they are for isn't known.
+
 ## Open checks before printing
 
 1. **The laptop behind the module.** The whole rear face sits 3.7 mm further back (v -94.45).
    - Check that the lid and hinge clear it at every opening angle.
    - Check that the module still slides in and out of the bay, and that the laptop's own rear edge or
      latch doesn't meet the longer frame.
+   - The cover's middle section is also 5.1 mm taller than stock (h 16.7, was 11.6), over the 230 mm between
+     the hinges. Check how far the screen can tilt back before its lower edge meets it.
    - Measure on the laptop before printing.
 2. **The height budget.** Check the card, GPU and cooler against the bay's top limit (Framework's
-   ExpansionBay drawings) and the printed cover.
-3. **The top cover.** IFGP6_DIS_FRAME_TOP_A has to be redrawn 3.7 mm deeper, with screw holes at the new
-   boss positions.
-4. **Printability.**
+   ExpansionBay drawings) and the printed cover: h 15.3 under its flat part, h 14.6 under its front lip.
+3. **Printability.**
    - The copied walls come from an injection-moulded part, so many are only 1-1.6 mm thick.
    - Thicken or rib them for printing where the outside allows.
    - Check overhangs for the chosen print orientation.
-5. **Outside fit.** Print test pieces first:
+4. **Outside fit.** Print test pieces first:
    - the interposer region, with the two posts and insert pockets, to check alignment in the laptop;
    - a rear corner, to check the longer rear against the laptop.
 

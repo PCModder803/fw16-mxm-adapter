@@ -117,9 +117,9 @@ removes the card's main power, and the eFuse's power-good then drops the card's 
   reads them.
 - R14 (DNP): not needed. MXM 3.1 puts the 100k DP_A_HPD pull-down on the module.
 - Unconnected by choice: TH_PWM, GPIO0/1/3_EC, DGPU_PWM_SEL, WAKE#, MXM SMB_CLK/DAT, power pins 52/54.
-- Cover: the stock cover is too low over the card. It needs a 3D-printed replacement whose inside is flat
-  at the 15.3 mm level. With S55B on 1.2 mm that leaves ~5 mm over the inductors and ~8.4 mm over the die
-  for the cooler. See `FRAME_PLAN.md` and `RESEARCH_TODO.md` item 2.
+- Cover: the stock cover is too low over the card. The printed replacement (mockup below) is flat inside at
+  the 15.3 mm level. With S55B on 1.2 mm that leaves ~5 mm over the inductors and ~8.4 mm over the die
+  for the cooler (0.7 mm less under the cover's front lip). See `FRAME_PLAN.md` and `RESEARCH_TODO.md` item 2.
 - PWR_LEVEL: U2 (74LVC1G07) pulls the card's PWR_LEVEL low whenever GPIO2_EC is low, i.e. on battery.
   The card must then cut power by at least 20% (MXM 3.1 sec 3.4.14); how much the X-Vision VBIOS actually
   cuts is unknown. Leave U2 unfitted for always-full power.
@@ -170,7 +170,7 @@ generator uses too:
   behind the interposer stiffener), and card plus socket need ~109.7 mm across where the cover-screw
   bosses leave 107.05 mm (`FRAME_PLAN.md`).
 
-## Printed bottom frame (mockup)
+## Printed bottom frame and top cover (mockups)
 `generate_frame.py` takes Framework's bottom frame out of their graphics-module STEP and changes the
 inside for this adapter:
 - lengthened by 3.7 mm at the rear over the full width, so the socket's rear end fits and there is
@@ -181,7 +181,12 @@ inside for this adapter:
 It checks the result against the board, socket and card, and writes `mechanical/printed_frame_mockup.step`
 and `.stl`, with renders in `mechanical/preview/`. It is not for print yet: `FRAME_PLAN.md` has the
 changes, the fit check and what to check first (the laptop's clearance behind the longer rear, among others).
-The frame files are CC BY 4.0, credited to Framework Computer (`mechanical/README.md`).
+
+`generate_cover.py` does the same for Framework's top cover, which spans the rear strip: 3.7 mm longer at the
+rear, the roof between the hinges raised from 11.6 to 16.7 mm (flat inside at 15.3 mm), the front wall opened
+over the card, and the screw ears moved to the new bosses. It writes `mechanical/printed_cover_mockup.step` and
+`.stl`. The taller roof may limit how far the screen tilts back; this has not been checked on a laptop.
+The frame and cover files are CC BY 4.0, credited to Framework Computer (`mechanical/README.md`).
 
 ## Still to do
 `RESEARCH_TODO.md` lists only the open work: the laptop and frame checks, the cooler, fan

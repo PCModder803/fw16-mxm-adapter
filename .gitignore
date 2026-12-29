@@ -24,5 +24,8 @@ reference/*.step
 # Windows folder metadata
 desktop.ini
 
-# Python bytecode (layout.py is imported by both generators)
+# Python bytecode (layout.py is imported by the generators)
 __pycache__/
+
+# CAD tools for generate_frame.py / generate_cover.py
+cadenv/

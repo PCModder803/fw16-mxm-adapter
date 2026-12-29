@@ -11,10 +11,11 @@ graphics-module STEP (`FW_GRAPHICS_MODULE_REF_00-1.stp`, FrameworkComputer/Expan
 
 ## Before ordering anything
 
-### 1. Laptop clearance behind the longer frame
+### 1. Laptop clearance around the longer frame and taller cover
 The printed frame puts the module's rear face 3.7 mm further back (v -94.45). Check on the laptop that
-the lid and hinge clear it at every angle and that the module still slides in and out. Then redraw the
-top cover 3.7 mm deeper. Details and the other frame checks: `FRAME_PLAN.md`, "Open checks before
+the lid and hinge clear it at every angle and that the module still slides in and out. The printed cover is
+also 5.1 mm taller than stock between the hinges (h 16.7, v -94.3..-71): check how far the screen still
+tilts back. Details and the other frame checks: `FRAME_PLAN.md`, "Open checks before
 printing".
 
 ### 2. Cooler for the bare card
@@ -27,7 +28,7 @@ printing".
 - Mount on the four holes round the GPU (standard MXM pattern) with a backplate or spring screws;
   nothing on the card's back blocks a thin backplate.
 - Room (S55B on a 1.2 mm board, cover flat at 15.3 mm): ~8.4 mm above the die, ~5.0 mm above the
-  inductors, 5.1 mm between the card's rear edge and the rear wall.
+  inductors, 0.7 mm less under the cover's front lip (h 14.6, v -72.2..-68.1), 5.1 mm between the card's rear edge and the rear wall.
 - It must also clear C1/C4 (4.0 mm tall) in the front-left strip. The stock 7700S heatsink
   sits ~5-6 mm above the board's underside over the front-left strip.
 
