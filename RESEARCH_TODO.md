@@ -37,40 +37,34 @@ printing".
   card or the MXM mechanical drawing.
 - Check the real gap under the card with a caliper once a socket is in hand: C2 and C3 have only ~0.3 mm. If the
   GPU cooler needs a backplate, it must share the 2.7 mm gap with the parts under it (item 2).
+- U1 has 0.2 mm vias in its exposed pads (TI's pattern): order them filled or tented, so solder doesn't drain away.
 - Order ENIG: Framework's drawing asks for gold contact pads under the interposers.
 - J3 and the Framework inserts are unlikely to be in JLCPCB's assembly library: source them separately
   or hand-solder.
 - Re-run JLCPCB's impedance calculator with the final stackup (they revise their tables).
 
-## PCB routing (next design step)
+## PCB
 
-### 4. Routing
+### 4. Signal checks on the routed board
+The board is routed (`README.md`, "Routing"), but the fast signals have only been checked by geometry.
+- Work out or simulate the PCIe loss and reflections: 92-113 mm on the adapter plus the mainboard, two
+  connectors and the card. TX has four vias per trace. If the margin is thin, plan for a lower PCIe
+  generation, or a redriver in a later revision.
+- 44 of the 124 fast vias have no ground via within 1 mm; the worst are TX5 and RX5 near J3 (3.7 mm).
+- DisplayPort is routed at 85 ohm with the PCIe widths. Decide whether that is acceptable; 100 ohm on L1 would be
+  4.69 mil width / 8 gap.
+- Add 35 V MLCCs by C1/C4 if the eFuse output needs more than the two 47 uF tantalums.
+- Get a second person to review the board before it is ordered.
+
+Facts for these checks:
 - Stackup: JLCPCB JLC06121H-3313, 6 layers, 1.2 mm (finished 1.14 mm +-10 %):
   L1 1 oz | 3313 prepreg 0.0994 mm (Er 4.1) | L2 0.5 oz | core 0.35 mm (Er 4.6) | L3 0.5 oz |
   2116 prepreg ~0.11 mm (Er 4.16) | L4 0.5 oz | core 0.35 mm | L5 0.5 oz | 3313 prepreg 0.0994 mm | L6 1 oz.
-- Trace widths from JLCPCB's calculator (mil; mask Er 3.8):
-  - 85 ohm differential on L1 (ref L2) or L6 (ref L5): 6.76 width / 8 gap, or 5.63 / 5 where tight.
-  - 85 ohm differential on L3 (ref L2 and L4): 6.16 / 8.
-  - 100 ohm differential on L1 (DP, if wanted at 100): 4.69 / 8.
-  - 50 ohm single-ended on L1: 5.94.
-- Layers: L1 and L6 high-speed (PCIe, DP), L2 and L5 solid ground, L3/L4 power and slow signals. Inner
-  copper is 0.5 oz, so carry VSYS (~10 A) mainly in outer-layer pours.
-- PCIe: lane order must match; P/N swaps within a pair are tolerated (forum t/74018 post 173).
-- All parts are placed (`layout.py`, `PLACE`); routing is next. Plan: PCIe RX on L1 from J3 to its capacitors, then
-  L6; PCIe TX on L1 from J1 to R20-R35, then L6 under the socket to J3's outer row. Straight-line lengths:
-  TX ~85-89 mm, RX ~72-76 mm. Match lengths within each pair.
-- Main power: VSYS and PWR_SRC as wide pours on L1 and L6 along the front-left strip. Add 35 V MLCCs by C1/C4 if
-  the eFuse output needs more than the two 47 uF tantalums.
-- U1: TI puts 0.2 mm vias under the exposed pads (x 0 and +-1.1; y -1.1, -0.15, +0.925); plug or tent
-  those under the paste.
+- Trace widths used, 85 ohm differential, from JLCPCB's calculator (mil; mask Er 3.8): L1 (ref L2) and L6
+  (ref L5) 6.76 width / 8 gap, or 5.63 / 5 where tight; L3 (ref L2 and L4) 6.16 / 8.
+- P/N swaps within a PCIe pair are tolerated; lane order must match (forum t/74018 post 173).
+- R20-R35 stay 0402 pads (0R now) in case host-side caps are ever needed.
 - J1 and J2 share one origin, so they must stay at the same XY.
-- Add test points for the EEPROM (SDA, SCL, 3V3, GND) so it can be programmed on the board.
-- Add a test point on power pin 53 (FBVDD_PWRGD).
-- Keep R20-R35 as 0402 pads (0R now) in case host-side caps are ever needed.
-- Current draft (draft-6) DRC, apart from the 385 unrouted connections: J1/J2 overlap (expected, shared
-  origin), with their locating holes inside each other's courtyards; and
-  J4's courtyard overlaps J3's by ~0.9 x 1.2 mm (bodies ~0.5 mm apart; J4 stays at the stock position for
-  the fan cable).
 
 ### 5. Fan speed under load
 The EC does not use the adapter's sensor for fan speed (`README.md`, "How the FW16 EC handles the bay").

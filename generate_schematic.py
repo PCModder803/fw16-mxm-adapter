@@ -85,6 +85,8 @@ mk_lib("fw16:R_V", "R", "R", rect(-1.016, -2.54, 1.016, 2.54),
 mk_lib("fw16:R_H", "R", "R", rect(-2.54, -1.016, 2.54, 1.016),
        [pin("~", "1", "passive", -3.81, 0, 0, 1.27), pin("~", "2", "passive", 3.81, 0, 180, 1.27)],
        pn_hide=True, nm_hide=True)
+mk_lib("fw16:TP_V", "TP", "TestPoint", "(circle (center 0 1.27) (radius 0.762) (stroke (width 0.254) (type default)) (fill (type none)))",
+       [pin("1", "1", "passive", 0, -2.54, 90, 3.048)], pn_hide=True, nm_hide=True, desc="Bare test pad")
 mk_lib("fw16:C_V", "C", "C", poly((-2.032, 0.508), (2.032, 0.508)) + " " + poly((-2.032, -0.508), (2.032, -0.508)),
        [pin("~", "1", "passive", 0, 3.81, 270, 3.302), pin("~", "2", "passive", 0, -3.81, 90, 3.302)],
        pn_hide=True, nm_hide=True)
@@ -333,6 +335,7 @@ FP = {"R0402": "Resistor_SMD:R_0402_1005Metric", "R0603": "Resistor_SMD:R_0603_1
       "SIG": "fw16_mxm:FW16_FXBeam_Signal", "PWR": "fw16_mxm:FW16_FXBeam_Power",
       "MXM": "fw16_mxm:MXM3_AS0B826-S55B-7H",
       "RGE": "fw16_mxm:TI_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP",
+      "TP": "TestPoint:TestPoint_Pad_D1.0mm",
       "AFC": "fw16_mxm:Hefeng_AFC58-S04F_1x04_P0.5mm_Horizontal", "TBD": ""}
 
 def place(lib_id, ref, value, ox, oy, ref_at=(2.54, -1.27), val_at=(2.54, 1.27),
@@ -563,6 +566,13 @@ to_label(pu3["6"], "R", "EXP_SCL")
 to_label(pu3["5"], "R", "EXP_SDA")
 vres("C52", "100nF", 365, ("pwr", "+3V3"), ("pwr", "GND"), "U3 VCC bypass", lib="fw16:C_V", fp=FP["C0402"])
 
+# bare test pads (nothing to fit, so not in the BOM): programming U3 on the board, and probing power pin 53
+for ref, label_, x, spec in (("TP1", "3V3", 385, "+3V3"), ("TP2", "SDA", 400, "EXP_SDA"), ("TP3", "SCL", 415, "EXP_SCL"),
+                             ("TP4", "GND", 430, "GND"), ("TP5", "PG53", 445, "FBVDD_PWRGD")):
+    pt = place("fw16:TP_V", ref, label_, x, SY, fp=FP["TP"])[0]["1"]
+    placed[-1] = placed[-1].replace("(in_bom yes)", "(in_bom no)"); bom.pop()
+    to_power(pt, "D", "GND") if spec == "GND" else to_power(pt, "D", "+3V3") if spec == "+3V3" else to_label(pt, "D", spec, 2.54)
+
 # ------------------------------------------------------------ support: power
 PY = g(550)
 note(40, PY - 30, "POWER: VSYS -> TVS D1 -> eFuse U1 (TPS25982, ~9.9 A limit) -> PWR_SRC to the MXM card; +5V / +3V3 from host 5V_ALW (2.5A max) / 3V3_ALW (2.0A max)", 1.8, True)
@@ -694,8 +704,8 @@ for i, (ref, ch, where) in enumerate((("Q1", "1", "GPU VRM / core area"), ("Q2",
 
 # ------------------------------------------------------------ notes
 nx, ny = 10, 12
-note(nx, ny, "FW16 EXPANSION BAY -> MXM 3.x ADAPTER  |  schematic v5 DRAFT  |  generated + ERC-checked with KiCad 10 (kicad-cli)", 2.5, True)
-note(nx, ny + 6, "NOT A MANUFACTURABLE DESIGN. PCB placed but not routed. Every value/pin/footprint marked TBD is an unresolved placeholder (see BOM CSV).", 1.5)
+note(nx, ny, "FW16 EXPANSION BAY -> MXM 3.x ADAPTER  |  schematic v6 DRAFT  |  generated + ERC-checked with KiCad 10 (kicad-cli)", 2.5, True)
+note(nx, ny + 6, "NOT A MANUFACTURABLE DESIGN. PCB routed as a draft; nothing built or tested. Every value/pin/footprint marked TBD is an unresolved placeholder (see BOM CSV).", 1.5)
 note(nx, ny + 10, "J1/J2 pins: github.com/FrameworkComputer/ExpansionBay Electrical/README.md ; J3: MXM 3.1 connector tables (ADLINK MXM-AXe, Advantech SKY-MXM-RTX3000).", 1.5)
 note(nx, ny + 14, "Lanes go straight through by name: host PEX_TX -> MXM PEX_TX (MXM names are system-relative; confirmed by MXM 3.1 Table 3.6).", 1.5)
 note(nx, ny + 18, "Series parts: host->card PCIe R20-R35 = 0R; card->host PCIe C10-C25 = 220nF; DP_A lanes+AUX C26-C35 = 100nF DC blocking; HPD direct (R14 pull-down DNP).", 1.5)
@@ -708,7 +718,7 @@ out = f"""(kicad_sch (version 20230121) (generator fw16_mxm_gen)
   (title_block
     (title "Framework 16 Expansion Bay to MXM 3.x Adapter")
     (date "2026-12-29")
-    (rev "v5-DRAFT")
+    (rev "v6-DRAFT")
     (comment 1 "ERC + netlist checked with KiCad 10 kicad-cli. Not validated electrically. TBD = unresolved.")
   )
   (lib_symbols
