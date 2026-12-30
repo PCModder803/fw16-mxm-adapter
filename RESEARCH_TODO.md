@@ -47,9 +47,12 @@ printing".
 
 ### 4. Signal checks on the routed board
 The board is routed (`README.md`, "Routing"), but the fast signals have only been checked by geometry.
-- Work out or simulate the PCIe loss and reflections: 92-113 mm on the adapter plus the mainboard, two
-  connectors and the card. TX has four vias per trace. If the margin is thin, plan for a lower PCIe
-  generation, or a redriver in a later revision.
+- PCIe loss estimate (`README.md`): PCIe 3.0 x8 is realistic, 4.0 borderline. Still open: the mainboard's own loss
+  (question 7.7), crosstalk, and a field-solver check of the vias and pads.
+- Widen the ground clearance round the TX and RX vias from 0.16 to about 0.3 mm where there is room. The estimate gives
+  TX reflections of about -12 instead of -9 dB; check that the ground under the traces stays unbroken.
+- Find out how to hold the link at PCIe 3.0 (BIOS or driver setting) in case 4.0 trains but is unstable.
+- For a build aimed at 4.0: a low-loss laminate, or a redriver in a later revision.
 - 44 of the 124 fast vias have no ground via within 1 mm; the worst are TX5 and RX5 near J3 (3.7 mm).
 - DisplayPort is routed at 85 ohm with the PCIe widths. Decide whether that is acceptable; 100 ohm on L1 would be
   4.69 mil width / 8 gap.
@@ -105,6 +108,8 @@ program on the laptop that raises the fans with the card's temperature, or a sup
 6. What voltage and resistor value are the ID0/ID1 pull-ups? (On EC sheet 58, not in the published PDF.
    3.3 V through 100k into 330k would give 2.53 V, above the 2040-2197 mV window, so one of the two
    differs.)
+7. How much PCIe loss does the mainboard have up to the Expansion Bay connector (dB at 4 and 8 GHz), and how
+   much may a module add? Can the bay's link be held at PCIe 3.0?
 
 ### 8. X-Vision
 1. With PWR_LEVEL pulled low, what power does the card drop to?

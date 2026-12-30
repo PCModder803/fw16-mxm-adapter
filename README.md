@@ -150,6 +150,8 @@ R20-R35 stay 0R and the adapter's C10-C25 couple the card's TX.
   fixed paths from `routes_hs.py`; the slow signals are found by a small router.
 - `check_routes.py`: the checks KiCad's own rule check doesn't make (listed under "Routing" below).
 
+`estimate_loss.py` estimates the PCIe loss of the routed board ("PCIe loss estimate" below).
+
 `fw16_mxm_adapter_pcb_draft.pdf` shows the board without KiCad, one layer per page. It is laid out for the
 printed bottom frame below.
 
@@ -181,7 +183,8 @@ Placement:
   bosses leave 107.05 mm (`FRAME_PLAN.md`).
 
 ### Routing
-All connections are made. Nothing has been built, and the fast signals have not been simulated.
+All connections are made. Nothing has been built, and the fast signals have only been estimated
+with hand formulas, not simulated in a field solver.
 - Layers: L1 and L6 carry fast pairs and main power; L2 and L5 are solid ground; L3 carries the PCIe RX and
   DisplayPort crossings and 5 V; L4 carries 3.3 V, part of VSYS and slow signals. Free areas are ground.
 - J1's lanes come out in the opposite order to J3's, so every pair changes layer to cross the others:
@@ -201,6 +204,25 @@ All connections are made. Nothing has been built, and the fast signals have not 
 - KiCad's rule check (0.1 mm clearance, 0.4/0.2 mm vias, 0.3 mm to the edge) finds no unconnected pads and no
   clearance errors, and the board matches the schematic. What it still lists is expected: J1/J2 share one origin,
   so their courtyards overlap and their locating holes sit inside each other's; and J4's courtyard overlaps J3's.
+
+### PCIe loss estimate
+From `estimate_loss.py`, worst of the 16 lanes, for ordinary FR4. "Good" and "poor" are the assumed spread of material,
+copper roughness, impedance and contacts. The laptop's mainboard loss is unknown.
+
+| | PCIe 3.0 (4 GHz) | PCIe 4.0 (8 GHz) |
+|---|---|---|
+| Adapter board loss, expected (good to poor) | 4.4 dB (3.6-5.1) | 7.0 dB (5.8-8.2) |
+| Limit for the whole path, chip to chip | 22 dB | 28 dB |
+| Left for the mainboard after chip package, card and contacts | 6.9 dB (8.0-5.4) | 6.5 dB (8.4-3.8) |
+| About how much FR4 trace that is | 7-8 inches | 4-5 inches |
+
+- PCIe 3.0 x8 is the realistic target. PCIe 4.0 is borderline: it may work, but should not be counted on.
+- TX (laptop to card) is the weaker direction, with reflections up to about -9 dB from its four vias per trace.
+- Crosstalk is not modelled. Neighbouring pairs are 0.3 mm or more apart except for short stretches (up to ~6 mm).
+- Limits: [Astera Labs' summary of the PCIe budgets](https://www.asteralabs.com/insights/pci-express-5-0-architecture-channel-insertion-loss-budget/).
+  The line loss was compared with [AMD's FR4 table](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Material-Properties-and-Insertion-Losses).
+  Amphenol lists its [MXM 3.0 sockets](https://www.digikey.in/en/product-highlight/a/amphenol-fci/pcie-connectors) up to
+  PCIe 3.0 speed; no PCIe 4.0 rating was found for the Foxconn socket used here.
 
 ## Printed bottom frame and top cover (mockups)
 `generate_frame.py` takes Framework's bottom frame out of their graphics-module STEP and changes the
