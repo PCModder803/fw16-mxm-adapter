@@ -402,6 +402,35 @@ class Router:
             if self.free("GND", u, v): self.via("GND", u, v); k += 1
         print("  stitching vias:", k)
 
+def via_openings(b, fast):
+    """Wider openings (up to 0.3 mm from the pad) in the inner copper round the vias of the fast pairs, for less
+    capacitance. Smaller where another fast trace runs past, so that it keeps the ground it refers to."""
+    REFS = {"In1.Cu": ("F.Cu", "In2.Cu"), "In2.Cu": (), "In3.Cu": ("In2.Cu",), "In4.Cu": ("B.Cu",)}
+    uv = lambda q: (q.x / 1e6 - X0, q.y / 1e6 - Y0); vias = {}; pts = {}
+    for t in b.GetTracks():
+        if t.GetNetname() in fast and t.GetClass() == "PCB_VIA": vias.setdefault(t.GetNetname(), []).append(uv(t.GetPosition()))
+    for t in b.GetTracks():
+        n = t.GetNetname()
+        if n not in fast or t.GetClass() == "PCB_VIA": continue
+        a, c = np.array(uv(t.GetStart())), np.array(uv(t.GetEnd())); q = a + np.linspace(0, 1, max(2, int(math.dist(a, c) / .05)))[:, None] * (c - a)
+        for v in vias.get(n, []): q = q[np.hypot(*(q - v).T) > 0.65]               # the trace's own way into its via
+        pts.setdefault(b.GetLayerName(t.GetLayer()), []).append(np.c_[q, np.full(len(q), t.GetWidth() / 2e6)])
+    pts = {l: np.vstack(x) for l, x in pts.items()}; sizes = []
+    for v in (v for l in vias.values() for v in l):
+        for layer, seen in REFS.items():
+            r = VIA_D / 2 + 0.3
+            for l in seen:
+                q = pts[l]; r = min(r, (np.hypot(q[:, 0] - v[0], q[:, 1] - v[1]) - q[:, 2]).min() - 0.1)
+            sizes.append((layer, round(max(r - VIA_D / 2, 0.15), 2)))
+            if r < VIA_D / 2 + 0.17: continue
+            z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetLayer(b.GetLayerID(layer)); z.SetDoNotAllowZoneFills(True)
+            for f in (z.SetDoNotAllowTracks, z.SetDoNotAllowVias, z.SetDoNotAllowPads, z.SetDoNotAllowFootprints): f(False)
+            o = z.Outline(); o.NewOutline()
+            for k in range(24): o.Append(P(v[0] + r / math.cos(math.pi / 24) * math.cos(k * math.pi / 12), v[1] + r / math.cos(math.pi / 24) * math.sin(k * math.pi / 12)))
+            b.Add(z)
+    for l in REFS:
+        x = [g for m, g in sizes if m == l]; print(f"  openings on {l}: {sum(g >= 0.29 for g in x)} of {len(x)} at 0.3 mm, smallest {min(x)}")
+
 def main(path=PCB, out=PCB):
     t0 = time.time(); b = pcbnew.LoadBoard(path)
     if b.GetTracks(): sys.exit("this board already has tracks: run generate_pcb.py first")
@@ -417,7 +446,7 @@ def main(path=PCB, out=PCB):
         r.via(n, *pts[-1])
     r.return_vias(-6); r.slow(first); r.return_vias(9); r.ground_pads(); r.connect("GND", True)
     r.slow(slow)
-    print(f"  slow signals done, {time.time() - t0:.0f} s"); r.stitch()
+    print(f"  slow signals done, {time.time() - t0:.0f} s"); r.stitch(); via_openings(b, HSNETS)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save(out)
     print(f"wrote {out}: {len(b.GetTracks())} tracks and vias, not joined: {r.fail or 'none'}, {time.time() - t0:.0f} s")
     return 1 if r.fail else 0

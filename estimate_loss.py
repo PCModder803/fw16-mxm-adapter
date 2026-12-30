@@ -17,9 +17,8 @@ C0, MU0, EPS0, SIGMA = 2.998e8, 4e-7 * math.pi, 8.854e-12, 5.8e7
 # height to the reference plane, effective Er of the line, Er of the dielectric, share of field in dielectric
 LINE = {"F.Cu": (0.0994, 3.1, 4.1, 0.90), "B.Cu": (0.0994, 3.1, 4.1, 0.90), "In2.Cu": (0.35, 4.35, 4.35, 1.0)}
 VIA_LEN, VIA_D, VIA_H = 1.14, 0.4, 0.2                      # mm
-# case: dielectric loss (standard FR4 0.017-0.025), copper roughness factor, line impedance, via clearance
-# in the planes (mm, measured on the filled board), interposer + socket contact loss at 8 GHz (dB, assumed; scales with frequency)
-CASES = {"good": (0.015, 1.2, 1.00, 0.16, 0.8), "expected": (0.020, 1.5, 1.05, 0.16, 1.5), "poor": (0.025, 1.8, 1.10, 0.16, 3.0)}
+# case: dielectric loss (standard FR4 0.017-0.025), copper roughness factor, line impedance, interposer + socket contact loss at 8 GHz (dB, assumed; scales with frequency)
+CASES = {"good": (0.015, 1.2, 1.00, 0.8), "expected": (0.020, 1.5, 1.05, 1.5), "poor": (0.025, 1.8, 1.10, 3.0)}
 
 def line(f, l_mm, w_mm, layer, z, df, rough):
     h, eeff, er, q = LINE[layer]; w = w_mm * 1e-3; rs = np.sqrt(math.pi * f * MU0 / SIGMA)
@@ -42,17 +41,35 @@ def s_params(m, z0=42.5):
     a, b, c, d = m[0, 0], m[0, 1], m[1, 0], m[1, 1]; den = a + b / z0 + c * z0 + d
     return 2 / den, (a + b / z0 - c * z0 - d) / den
 def cascade(f, chain, case):
-    df, rough, zr, gap, conn = CASES[case] if isinstance(case, str) else case
+    df, rough, zr, conn = CASES[case] if isinstance(case, str) else case
     m = np.array([[np.ones_like(f) + 0j, 0j * f], [0j * f, np.ones_like(f) + 0j]])
     for i, x in enumerate(chain):
         # impedance error alternates between layers: the worst realistic pattern for reflections
         if x[0] == "line": e = line(f, x[1], x[2], x[3], 42.5 * (zr if x[3] != "In2.Cu" else 1 / zr), df, rough)
-        elif x[0] == "via": e = via(f, gap)
+        elif x[0] == "via": e = via(f, x[1])
         else: e = shunt_c(f, pad_c(x[1]))
         m = mul(m, e)
     return m
 
-def walk(b, nets, pcbnew):
+def openings(b, pcbnew):
+    """Distance from each fast via's pad to the copper round it on the inner layers (median over directions, then the
+    mean of the four layers), from the filled board."""
+    fills = {}; out = {}
+    for z in b.Zones():
+        if not z.GetIsRuleArea() and b.GetLayerName(z.GetFirstLayer()).startswith("In"): fills.setdefault(z.GetFirstLayer(), []).append(z.GetFilledPolysList(z.GetFirstLayer()))
+    for v in b.GetTracks():
+        if v.GetClass() != "PCB_VIA" or not v.GetNetname().startswith(("/HOST_", "/MXM_PEX_TX", "/MXM_PEX_RX")): continue
+        q = v.GetPosition(); g = []
+        for l, ps in fills.items():
+            ps = [p for p in ps if p.BBox(10 ** 6).Contains(q)]; hit = []
+            for a in np.arange(0, 2 * math.pi, math.pi / 8):
+                r = VIA_D / 2 + 0.1
+                while r < 0.8 and not any(p.Contains(pcbnew.VECTOR2I(int(q.x + r * 1e6 * math.cos(a)), int(q.y + r * 1e6 * math.sin(a)))) for p in ps): r += 0.02
+                hit.append(r - VIA_D / 2)
+            g.append(float(np.median(hit)))
+        out[v.GetNetname(), round(q.x / 1e4), round(q.y / 1e4)] = sum(g) / len(g)
+    return out
+def walk(b, nets, pcbnew, gaps):
     """Chain of one leg from J1 to J3: follow the copper from pad to pad."""
     key = lambda p: (round(p.x / 1e4), round(p.y / 1e4)); chain = []
     pads = {}
@@ -69,12 +86,12 @@ def walk(b, nets, pcbnew):
             t = min(left, key=lambda t: min(math.dist(key(t.GetStart()), at), math.dist(key(t.GetEnd()), at))); left.remove(t)
             a, c = key(t.GetStart()), key(t.GetEnd()); near, far = (a, c) if math.dist(a, at) <= math.dist(c, at) else (c, a)
             if math.dist(near, at) > 60: raise SystemExit(f"{net}: track chain broken")
-            if any(math.dist(near, v) < 2 for v in vias): chain.append(("via",)); vias = {v for v in vias if math.dist(near, v) >= 2}
+            if any(math.dist(near, v) < 2 for v in vias): v = next(v for v in vias if math.dist(near, v) < 2); chain.append(("via", gaps[(net, *v)])); vias.discard(v)
             l, w, n = t.GetLength() / 1e6, t.GetWidth() / 1e6, b.GetLayerName(t.GetLayer())
             if chain[-1][0] == "line" and chain[-1][2:] == (w, n): chain[-1] = ("line", chain[-1][1] + l, w, n)
             else: chain.append(("line", l, w, n))
             at = far
-        chain += [("via",)] * len(vias)
+        chain += [("via", gaps[(net, *v)]) for v in vias]
         end = next(q for q in ends if q[1] is not start[1] and q[0] != start[0]); chain.append(("pad", area(end[1])))
     return chain
 
@@ -82,9 +99,9 @@ def main(path):
     import pcbnew
     b = pcbnew.LoadBoard(path); f = np.arange(0.05e9, 10.0001e9, 0.05e9); at = lambda g: int(round(g / 0.05e9)) - 1
     lanes = [(f"TX{i}", [f"/HOST_TX{i}_P", f"/MXM_PEX_TX{i}"]) for i in range(8)] + [(f"RX{i}", [f"/HOST_RX{i}_P", f"/MXM_PEX_RX{i}"]) for i in range(8)]
-    res = {}
+    res = {}; gaps = openings(b, pcbnew); print(f"via openings on the inner layers: mean {np.mean(list(gaps.values())):.2f} mm, smallest {min(gaps.values()):.2f} mm")
     for name, nets in lanes:
-        ch = walk(b, nets, pcbnew)
+        ch = walk(b, nets, pcbnew, gaps)
         if name in ("TX0", "RX0"): print(name, "chain:", " ".join(f"{x[1]:.1f}mm/{x[3]}" if x[0] == "line" else "VIA" if x[0] == "via" else f"pad{x[1]:.2f}" for x in ch))
         for case, p in CASES.items():
             s21, s11 = s_params(cascade(f, ch, case)); res[name, case] = (-20 * np.log10(abs(s21)), 20 * np.log10(abs(s11)))
@@ -96,10 +113,10 @@ def main(path):
     print("\nLeft for the laptop's mainboard after chip package, card, contacts and the worst lane of this adapter:")
     for gen, fr, total, pkg, card in (("PCIe 3.0", 4e9, 22, 3.5, 6.5), ("PCIe 4.0", 8e9, 28, 5.0, 8.0)):
         for c, p in CASES.items():
-            w = max(res[n, c][0][at(fr)] for n, _ in lanes); con = p[4] * fr / 8e9
+            w = max(res[n, c][0][at(fr)] for n, _ in lanes); con = p[3] * fr / 8e9
             print(f"   {gen} {c:9} {total} - {pkg} - {card} - {con:.1f} - {w:.1f} = {total - pkg - card - con - w:5.1f} dB")
     # gaps between neighbouring pairs on the same layer
-    pair = lambda n: n.replace("_P", "").replace("_N", "").replace("#", ""); gaps = {}
+    near = {}; pair = lambda n: n.replace("_P", "").replace("_N", "").replace("#", "")
     T = [t for t in b.GetTracks() if t.GetClass() != "PCB_VIA" and t.GetNetname().startswith(("/HOST_", "/MXM_PEX_TX", "/MXM_PEX_RX"))]
     q = {}
     for t in T:
@@ -111,7 +128,7 @@ def main(path):
         for (l2, n2), c in q.items():
             if l2 == l and n < n2:
                 d = np.sqrt(((a[:, None, :2] - c[None, :, :2]) ** 2).sum(2)) - a[:, None, 2] - c[None, :, 2]; g = d.min(1)
-                if (g < 0.3).sum() > 4: gaps.setdefault(b.GetLayerName(l), []).append((round((g < 0.3).sum() * 0.25), n, n2, round(g.min(), 2)))
-    for l, v in gaps.items(): print(f"   {l}: {len(v)} neighbours, up to ~{max(v)[0]} mm; tightest {min(x[3] for x in v)} mm")
-    if not gaps: print("   none")
+                if (g < 0.3).sum() > 4: near.setdefault(b.GetLayerName(l), []).append((round((g < 0.3).sum() * 0.25), n, n2, round(g.min(), 2)))
+    for l, v in near.items(): print(f"   {l}: {len(v)} neighbours, up to ~{max(v)[0]} mm; tightest {min(x[3] for x in v)} mm")
+    if not near: print("   none")
 if __name__ == "__main__": main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "fw16_mxm_adapter.kicad_pcb"))

@@ -35,9 +35,10 @@ def main(path):
             v[pol] = sum(L[n] for n in ns); k = sum(x.GetNetname() in ns for x in vias)
         d = abs(v["P"] - v["N"]); flag = "" if d <= 0.1 else "  <-- over 0.1"; bad += d > 0.1
         print(f"{name:7} {v['P']:6.2f}  {v['N']:6.2f}    {d:5.2f}       {k}{flag}")
-    # reference planes: sample along each fast trace, off the trace's own vias
+    # reference planes: sample along each fast trace, off the trace's own vias (another net's via opening counts as a gap)
     miss = {}; total = 0
-    vp = [uv(x.GetPosition()) for x in vias]
+    vp = {}
+    for x in vias: vp.setdefault(x.GetNetname(), []).append(uv(x.GetPosition()))
     for t in tracks:
         n = t.GetNetname()
         if not fast(n): continue
@@ -46,7 +47,7 @@ def main(path):
             q = (a[0] + (c[0] - a[0]) * i / m, a[1] + (c[1] - a[1]) * i / m); total += 1
             for ref in REF[l]:
                 if not any(p.Contains(pcbnew.VECTOR2I(int((q[0] + X0) * 1e6), int((q[1] + Y0) * 1e6))) for p in ground.get(ref, [])):
-                    if min(math.dist(q, w) for w in vp) < 0.45: continue                    # the clearance ring of a via
+                    if min((math.dist(q, w) for w in vp.get(n, [])), default=9) < 0.65: continue      # the opening of its own via
                     miss.setdefault((n, l, ref), []).append(q)
     print(f"reference planes: {total} points checked, {sum(map(len, miss.values()))} without ground")
     for (n, l, ref), q in sorted(miss.items()): print(f"   {n} on {l}: no ground on {ref} at {len(q)} points, e.g. ({q[0][0]:.1f}, {q[0][1]:.1f})")

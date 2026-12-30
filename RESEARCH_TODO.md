@@ -49,8 +49,6 @@ printing".
 The board is routed (`README.md`, "Routing"), but the fast signals have only been checked by geometry.
 - PCIe loss estimate (`README.md`): PCIe 3.0 x8 is realistic, 4.0 borderline. Still open: the mainboard's own loss
   (question 7.7), crosstalk, and a field-solver check of the vias and pads.
-- Widen the ground clearance round the TX and RX vias from 0.16 to about 0.3 mm where there is room. The estimate gives
-  TX reflections of about -12 instead of -9 dB; check that the ground under the traces stays unbroken.
 - Find out how to hold the link at PCIe 3.0 (BIOS or driver setting) in case 4.0 trains but is unstable.
 - For a build aimed at 4.0: a low-loss laminate, or a redriver in a later revision.
 - 44 of the 124 fast vias have no ground via within 1 mm; the worst are TX5 and RX5 near J3 (3.7 mm).

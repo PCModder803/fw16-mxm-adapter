@@ -110,7 +110,7 @@ def main():
     board.SetCopperLayerCount(COPPER_LAYERS)
     tb = board.GetTitleBlock()
     tb.SetTitle("FW16 Expansion Bay to MXM adapter - draft")
-    tb.SetRevision("draft-7"); tb.SetDate("2026-12-29")
+    tb.SetRevision("draft-8"); tb.SetDate("2026-12-29")
     tb.SetComment(0, "NOT FOR FAB: draft, nothing built or tested. Placed by generate_pcb.py, routed by route_pcb.py")
     tb.SetComment(1, "Outline from Framework's RX 7700S module board (FW_GRAPHICS_MODULE_REF_00-1.stp, CC BY 4.0)")
     tb.SetComment(2, "Generated - edit the scripts, not this file")

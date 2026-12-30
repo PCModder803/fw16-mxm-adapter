@@ -198,6 +198,8 @@ with hand formulas, not simulated in a field solver.
 
 - P and N of every PCIe, REFCLK and DisplayPort lane pair match within 0.03 mm. Widths are for 85 ohm (JLCPCB's
   calculator, `RESEARCH_TODO.md` item 4), DisplayPort included.
+- The inner copper is opened up round the fast vias (0.29 mm from the pad on average, up to 0.3 mm by design) to cut
+  their capacitance; less where another fast trace needs the ground.
 - Every fast trace has unbroken ground on the layer(s) it refers to. 44 of the 124 fast vias have no ground via
   within 1 mm (worst 3.7 mm), because there was no room.
 - Main power is at least the equivalent of 9.8 mm of 1 oz copper at the places checked, for up to 9.9 A.
@@ -211,13 +213,14 @@ copper roughness, impedance and contacts. The laptop's mainboard loss is unknown
 
 | | PCIe 3.0 (4 GHz) | PCIe 4.0 (8 GHz) |
 |---|---|---|
-| Adapter board loss, expected (good to poor) | 4.4 dB (3.6-5.1) | 7.0 dB (5.8-8.2) |
+| Adapter board loss, expected (good to poor) | 4.1 dB (3.3-4.9) | 7.0 dB (5.8-8.2) |
 | Limit for the whole path, chip to chip | 22 dB | 28 dB |
-| Left for the mainboard after chip package, card and contacts | 6.9 dB (8.0-5.4) | 6.5 dB (8.4-3.8) |
+| Left for the mainboard after chip package, card and contacts | 7.1 dB (8.3-5.6) | 6.5 dB (8.4-3.8) |
 | About how much FR4 trace that is | 7-8 inches | 4-5 inches |
 
 - PCIe 3.0 x8 is the realistic target. PCIe 4.0 is borderline: it may work, but should not be counted on.
-- TX (laptop to card) is the weaker direction, with reflections up to about -9 dB from its four vias per trace.
+- TX (laptop to card) is the weaker direction, with reflections up to about -12 dB from its pads and
+  four vias per trace.
 - Crosstalk is not modelled. Neighbouring pairs are 0.3 mm or more apart except for short stretches (up to ~6 mm).
 - Limits: [Astera Labs' summary of the PCIe budgets](https://www.asteralabs.com/insights/pci-express-5-0-architecture-channel-insertion-loss-budget/).
   The line loss was compared with [AMD's FR4 table](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Material-Properties-and-Insertion-Losses).
